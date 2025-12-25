@@ -3,7 +3,7 @@
 **Internal Prediction Market SaaS**
 
 **Version:** 1.0 (MVP)  
-**Last Updated:** December 2024
+**Last Updated:** December 2025
 
 ---
 
