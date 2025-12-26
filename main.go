@@ -3,7 +3,10 @@ package main
 import (
 	"context"
 	"log"
+	"net/http"
+	"strings"
 
+	"github.com/go-chi/chi/v5"
 	"github.com/kemblesong/forecasts/__htmgo"
 	"github.com/kemblesong/forecasts/internal/config"
 	"github.com/kemblesong/forecasts/internal/db"
@@ -13,6 +16,22 @@ import (
 	"github.com/maddalax/htmgo/framework/h"
 	htmgoservice "github.com/maddalax/htmgo/framework/service"
 )
+
+// fileServer serves static files from the given root directory at the given path.
+func fileServer(r chi.Router, path string, root http.FileSystem) {
+	if path != "/" && path[len(path)-1] != '/' {
+		r.Get(path, http.RedirectHandler(path+"/", http.StatusMovedPermanently).ServeHTTP)
+		path += "/"
+	}
+	path += "*"
+
+	r.Get(path, func(w http.ResponseWriter, r *http.Request) {
+		rctx := chi.RouteContext(r.Context())
+		pathPrefix := strings.TrimSuffix(rctx.RoutePattern(), "/*")
+		fs := http.StripPrefix(pathPrefix, http.FileServer(root))
+		fs.ServeHTTP(w, r)
+	})
+}
 
 func main() {
 	cfg, err := config.Load()
@@ -56,6 +75,9 @@ func main() {
 		ServiceLocator: locator,
 		LiveReload:     cfg.Env == "development",
 		Register: func(app *h.App) {
+			// Serve static files from assets/dist at /public
+			fileServer(app.Router, "/public", http.Dir("./assets/dist"))
+
 			// Register htmgo pages and partials
 			__htmgo.Register(app.Router)
 

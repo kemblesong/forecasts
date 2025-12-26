@@ -1,10 +1,10 @@
 # htmgo configuration
 
-# if tailwindcss is enabled, htmgo will automatically compile your tailwind and output it to assets/dist
-tailwind: true
+# tailwind disabled - using standalone tailwindcss binary with daisyui
+tailwind: false
 
 # which directories to ignore when watching for changes, supports glob patterns through https://github.com/bmatcuk/doublestar
-watch_ignore: [".git", "node_modules", "dist/*"]
+watch_ignore: [".git", "node_modules", "dist/*", "assets/css/*.mjs"]
 
 # files to watch for changes, supports glob patterns through https://github.com/bmatcuk/doublestar
 watch_files: ["**/*.go", "**/*.css"]

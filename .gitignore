@@ -9,8 +9,12 @@
 # Build output
 /dist/
 /tmp/
-/assets/dist
-node_modules
+/assets/dist/
+node_modules/
+
+# Standalone Tailwind/DaisyUI (downloaded binaries)
+/tailwindcss
+/assets/css/daisyui*.mjs
 
 # htmgo
 /.htmgo/

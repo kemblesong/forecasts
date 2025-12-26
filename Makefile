@@ -11,7 +11,7 @@ GOOSE = go run github.com/pressly/goose/v3/cmd/goose
 SQLC = go run github.com/sqlc-dev/sqlc/cmd/sqlc
 HTMGO = go run github.com/maddalax/htmgo/cli/htmgo
 
-.PHONY: help db-up db-down db-logs db-shell db-reset migrate-up migrate-down migrate-down-all migrate-status migrate-create generate setup test build run clean
+.PHONY: help db-up db-down db-logs db-shell db-reset migrate-up migrate-down migrate-down-all migrate-status migrate-create generate setup test build run clean css css-watch
 
 help: ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -60,18 +60,26 @@ migrate-create: ## Create new migration (usage: make migrate-create name=create_
 generate: ## Generate sqlc code
 	$(SQLC) generate
 
+# CSS (standalone tailwindcss with daisyui)
+css: ## Build CSS once
+	./tailwindcss -i assets/css/input.css -o assets/dist/main.css --minify
+
+css-watch: ## Watch and rebuild CSS on changes
+	./tailwindcss -i assets/css/input.css -o assets/dist/main.css --watch
+
 # Development
-setup: db-up migrate-up generate ## Complete development setup
+setup: db-up migrate-up generate css ## Complete development setup
 
 test: ## Run tests
 	go test ./...
 
-build: ## Build the application
+build: css ## Build the application
 	$(HTMGO) build
 
-run: ## Run development server
+run: ## Run development server (run 'make css-watch' in another terminal)
 	$(HTMGO) run
 
 clean: ## Clean generated files and build artifacts
 	rm -rf dist/
 	rm -rf .htmgo/
+	rm -rf assets/dist/main.css
