@@ -11,7 +11,11 @@ GOOSE = go run github.com/pressly/goose/v3/cmd/goose
 SQLC = go run github.com/sqlc-dev/sqlc/cmd/sqlc
 HTMGO = go run github.com/maddalax/htmgo/cli/htmgo
 
-.PHONY: help db-up db-down db-logs db-shell db-reset migrate-up migrate-down migrate-down-all migrate-status migrate-create generate setup test build run clean css css-watch
+# Tailwind/DaisyUI versions
+TAILWIND_VERSION = 4.1.8
+DAISYUI_VERSION = 5.0.38
+
+.PHONY: help db-up db-down db-logs db-shell db-reset migrate-up migrate-down migrate-down-all migrate-status migrate-create generate setup test build run clean css css-watch css-deps
 
 help: ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -59,6 +63,35 @@ migrate-create: ## Create new migration (usage: make migrate-create name=create_
 # Code generation
 generate: ## Generate sqlc code
 	$(SQLC) generate
+
+# CSS dependencies (standalone tailwindcss + daisyui)
+css-deps: ## Download Tailwind CSS and DaisyUI
+	@echo "Downloading Tailwind CSS v$(TAILWIND_VERSION)..."
+	@if [ "$$(uname)" = "Darwin" ]; then \
+		if [ "$$(uname -m)" = "arm64" ]; then \
+			curl -sLO https://github.com/tailwindlabs/tailwindcss/releases/download/v$(TAILWIND_VERSION)/tailwindcss-macos-arm64; \
+			mv tailwindcss-macos-arm64 tailwindcss; \
+		else \
+			curl -sLO https://github.com/tailwindlabs/tailwindcss/releases/download/v$(TAILWIND_VERSION)/tailwindcss-macos-x64; \
+			mv tailwindcss-macos-x64 tailwindcss; \
+		fi; \
+	elif [ "$$(uname)" = "Linux" ]; then \
+		if [ "$$(uname -m)" = "aarch64" ]; then \
+			curl -sLO https://github.com/tailwindlabs/tailwindcss/releases/download/v$(TAILWIND_VERSION)/tailwindcss-linux-arm64; \
+			mv tailwindcss-linux-arm64 tailwindcss; \
+		else \
+			curl -sLO https://github.com/tailwindlabs/tailwindcss/releases/download/v$(TAILWIND_VERSION)/tailwindcss-linux-x64; \
+			mv tailwindcss-linux-x64 tailwindcss; \
+		fi; \
+	else \
+		echo "Unsupported OS. Download manually from https://github.com/tailwindlabs/tailwindcss/releases"; \
+		exit 1; \
+	fi
+	@chmod +x tailwindcss
+	@echo "Downloading DaisyUI v$(DAISYUI_VERSION)..."
+	@curl -sL -o assets/css/daisyui.mjs https://github.com/saadeghi/daisyui/releases/download/v$(DAISYUI_VERSION)/daisyui.mjs
+	@curl -sL -o assets/css/daisyui-theme.mjs https://github.com/saadeghi/daisyui/releases/download/v$(DAISYUI_VERSION)/daisyui-theme.mjs
+	@echo "CSS dependencies installed!"
 
 # CSS (standalone tailwindcss with daisyui)
 css: ## Build CSS once

@@ -6,39 +6,47 @@ Internal prediction market platform for teams. Uses LMSR (Logarithmic Market Sco
 
 - Go 1.22+
 - Docker (for PostgreSQL)
+- curl (for downloading CSS tools)
 
 ## Quick Start
 
 ```bash
-make setup  # Starts PostgreSQL, runs migrations, generates code, builds CSS
-make run    # Start development server
+make css-deps  # Download Tailwind CSS + DaisyUI (first time only)
+make setup     # Starts PostgreSQL, runs migrations, generates code, builds CSS
+make run       # Start development server
 ```
 
 ## Setup (Step by Step)
 
 1. Copy `.env.example` to `.env` (optional - defaults work out of the box)
 
-2. Start the database:
+2. Download CSS dependencies (first time only):
+   ```bash
+   make css-deps
+   ```
+   This downloads the standalone Tailwind CSS v4 binary and DaisyUI v5 plugin.
+
+3. Start the database:
    ```bash
    make db-up
    ```
 
-3. Run migrations:
+4. Run migrations:
    ```bash
    make migrate-up
    ```
 
-4. Generate database code:
+5. Generate database code:
    ```bash
    make generate
    ```
 
-5. Build CSS (required before first run):
+6. Build CSS (required before first run):
    ```bash
    make css
    ```
 
-6. Start the dev server:
+7. Start the dev server:
    ```bash
    make run
    ```
@@ -64,8 +72,21 @@ Run `make help` to see all available commands:
 | `make migrate-status` | Show migration status |
 | `make migrate-create name=foo` | Create new migration |
 | `make generate` | Generate sqlc code |
+| `make css-deps` | Download Tailwind CSS + DaisyUI |
 | `make css` | Build CSS once |
 | `make css-watch` | Watch and rebuild CSS on changes |
+
+## CSS Toolchain
+
+This project uses **Tailwind CSS v4** with **DaisyUI v5** for styling, without Node.js:
+
+- **Tailwind CSS**: Uses the [standalone CLI](https://tailwindcss.com/blog/standalone-cli) binary (no npm required)
+- **DaisyUI**: Loaded as an ESM plugin via `@plugin` directive in `assets/css/input.css`
+
+The CSS dependencies are not checked into git. Run `make css-deps` to download them:
+- `./tailwindcss` - Standalone Tailwind v4 binary for your platform
+- `assets/css/daisyui.mjs` - DaisyUI v5 ESM plugin
+- `assets/css/daisyui-theme.mjs` - DaisyUI theme utilities
 
 ## Tech Stack
 
