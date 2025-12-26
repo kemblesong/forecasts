@@ -6,10 +6,6 @@ WORKDIR /app
 # Install build dependencies
 RUN apk add --no-cache curl make
 
-# Download Tailwind CSS standalone binary
-RUN curl -sL https://github.com/tailwindlabs/tailwindcss/releases/download/v4.0.0/tailwindcss-linux-x64 -o /usr/local/bin/tailwindcss && \
-    chmod +x /usr/local/bin/tailwindcss
-
 # Copy go mod files first for caching
 COPY go.mod go.sum ./
 RUN go mod download
@@ -17,15 +13,11 @@ RUN go mod download
 # Copy source code
 COPY . .
 
-# Download DaisyUI and build CSS
-RUN curl -sL https://cdn.jsdelivr.net/npm/daisyui@5/daisyui.mjs -o assets/css/daisyui.mjs && \
-    tailwindcss -i assets/css/input.css -o assets/dist/main.css --minify
-
-# Install goose for migrations
+# Install goose for migrations (needed as binary in runtime image)
 RUN go install github.com/pressly/goose/v3/cmd/goose@latest
 
-# Build the application
-RUN go run github.com/maddalax/htmgo/cli/htmgo@latest build
+# Build CSS and application (uses Makefile as single source of truth)
+RUN make css-deps && make build
 
 # Runtime stage
 FROM alpine:3.19
