@@ -10,7 +10,7 @@ Internal prediction market platform for teams. Uses LMSR (Logarithmic Market Sco
 ## Quick Start
 
 ```bash
-make setup  # Starts PostgreSQL, runs migrations, generates code
+make setup  # Starts PostgreSQL, runs migrations, generates code, builds CSS
 make run    # Start development server
 ```
 
@@ -33,10 +33,17 @@ make run    # Start development server
    make generate
    ```
 
-5. Start the dev server:
+5. Build CSS (required before first run):
+   ```bash
+   make css
+   ```
+
+6. Start the dev server:
    ```bash
    make run
    ```
+
+For active CSS development, run `make css-watch` in a separate terminal to rebuild CSS on changes.
 
 ## Make Commands
 
@@ -44,7 +51,7 @@ Run `make help` to see all available commands:
 
 | Command | Description |
 |---------|-------------|
-| `make setup` | Complete dev setup (db + migrations + codegen) |
+| `make setup` | Complete dev setup (db + migrations + codegen + css) |
 | `make run` | Run development server with hot reload |
 | `make test` | Run tests |
 | `make build` | Build for production |
@@ -57,6 +64,8 @@ Run `make help` to see all available commands:
 | `make migrate-status` | Show migration status |
 | `make migrate-create name=foo` | Create new migration |
 | `make generate` | Generate sqlc code |
+| `make css` | Build CSS once |
+| `make css-watch` | Watch and rebuild CSS on changes |
 
 ## Tech Stack
 
