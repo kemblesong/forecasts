@@ -121,8 +121,8 @@ func SubmitSignup(ctx *h.RequestContext) *h.Partial {
 	}
 
 	locator := ctx.ServiceLocator()
-	workspaceService := *htmgoservice.Get[*service.WorkspaceService](locator)
-	cfg := *htmgoservice.Get[*service.AppConfig](locator)
+	workspaceService := htmgoservice.Get[service.WorkspaceService](locator)
+	cfg := htmgoservice.Get[service.AppConfig](locator)
 
 	_, _, session, err := workspaceService.CreateWithOwner(ctx.Request.Context(), workspaceName, email, password, name)
 	if err != nil {

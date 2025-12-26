@@ -9,8 +9,8 @@ import (
 
 func Index(ctx *h.RequestContext) *h.Page {
 	locator := ctx.ServiceLocator()
-	authService := *htmgoservice.Get[*service.AuthService](locator)
-	cfg := *htmgoservice.Get[*service.AppConfig](locator)
+	authService := htmgoservice.Get[service.AuthService](locator)
+	cfg := htmgoservice.Get[service.AppConfig](locator)
 
 	cookie, err := ctx.Request.Cookie(cfg.CookieName)
 	if err != nil {

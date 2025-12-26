@@ -69,8 +69,8 @@ func SubmitLogin(ctx *h.RequestContext) *h.Partial {
 	password := ctx.FormValue("password")
 
 	locator := ctx.ServiceLocator()
-	authService := *htmgoservice.Get[*service.AuthService](locator)
-	cfg := *htmgoservice.Get[*service.AppConfig](locator)
+	authService := htmgoservice.Get[service.AuthService](locator)
+	cfg := htmgoservice.Get[service.AppConfig](locator)
 
 	session, err := authService.Login(ctx.Request.Context(), email, password)
 	if err != nil {

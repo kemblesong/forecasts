@@ -122,8 +122,8 @@ func SubmitJoin(ctx *h.RequestContext) *h.Partial {
 	}
 
 	locator := ctx.ServiceLocator()
-	workspaceService := *htmgoservice.Get[*service.WorkspaceService](locator)
-	cfg := *htmgoservice.Get[*service.AppConfig](locator)
+	workspaceService := htmgoservice.Get[service.WorkspaceService](locator)
+	cfg := htmgoservice.Get[service.AppConfig](locator)
 
 	_, _, session, err := workspaceService.JoinByInviteCode(ctx.Request.Context(), inviteCode, email, password, name)
 	if err != nil {

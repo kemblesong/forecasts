@@ -9,9 +9,12 @@
 # Build output
 /dist/
 /tmp/
+/assets/dist
+node_modules
 
 # htmgo
 /.htmgo/
+__htmgo
 
 # Environment
 .env
