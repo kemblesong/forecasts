@@ -13,8 +13,8 @@ RUN go mod download
 # Copy source code
 COPY . .
 
-# Install goose for migrations (needed as binary in runtime image)
-RUN go install github.com/pressly/goose/v3/cmd/goose@latest
+# Install goose for migrations (static build for Alpine runtime)
+RUN CGO_ENABLED=0 go install github.com/pressly/goose/v3/cmd/goose@latest
 
 # Build CSS and application (uses Makefile as single source of truth)
 RUN make css-deps && make build
