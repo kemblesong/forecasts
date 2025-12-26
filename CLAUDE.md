@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Internal prediction market platform for teams. Users create binary YES/NO questions, buy shares using virtual credits, and the market price reflects collective probability estimates. Uses LMSR (Logarithmic Market Scoring Rule) for automated market making.
 
-See `prd/internal-prediction-market.md` for full product requirements including data model, LMSR formulas, and UI specifications.
+See `docs/prd.md` for full product requirements including data model, LMSR formulas, and UI specifications.
 
 ## Build and Run Commands
 

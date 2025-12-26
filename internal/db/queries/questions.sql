@@ -1,0 +1,32 @@
+-- name: CreateQuestion :one
+INSERT INTO questions (workspace_id, title, description, resolution_deadline, liquidity_param, created_by)
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING *;
+
+-- name: GetQuestionByID :one
+SELECT * FROM questions WHERE id = $1;
+
+-- name: ListQuestionsByWorkspace :many
+SELECT * FROM questions
+WHERE workspace_id = $1
+ORDER BY created_at DESC;
+
+-- name: ListQuestionsByStatus :many
+SELECT * FROM questions
+WHERE workspace_id = $1 AND status = $2
+ORDER BY created_at DESC;
+
+-- name: UpdateQuestionShares :one
+UPDATE questions
+SET yes_shares = $2, no_shares = $3
+WHERE id = $1
+RETURNING *;
+
+-- name: ResolveQuestion :one
+UPDATE questions
+SET status = 'resolved', resolved_outcome = $2, resolved_at = NOW(), resolved_by = $3
+WHERE id = $1
+RETURNING *;
+
+-- name: CloseQuestion :exec
+UPDATE questions SET status = 'closed' WHERE id = $1;
