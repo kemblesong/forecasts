@@ -1,10 +1,10 @@
-# Build stage
-FROM golang:1.25-alpine AS builder
+# Build stage (Debian-based for glibc compatibility with Tailwind binary)
+FROM golang:1.25-bookworm AS builder
 
 WORKDIR /app
 
 # Install build dependencies
-RUN apk add --no-cache curl make
+RUN apt-get update && apt-get install -y --no-install-recommends curl make && rm -rf /var/lib/apt/lists/*
 
 # Copy go mod files first for caching
 COPY go.mod go.sum ./
