@@ -6,22 +6,44 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Internal prediction market platform for teams. Users create binary YES/NO questions, buy shares using virtual credits, and the market price reflects collective probability estimates. Uses LMSR (Logarithmic Market Scoring Rule) for automated market making.
 
-See `docs/prd.md` for full product requirements including data model, LMSR formulas, and UI specifications.
+## Documentation
+
+- `docs/prd.md` - Full product requirements including data model, LMSR formulas, and UI specifications
+- `docs/adrs/` - Architecture Decision Records documenting significant technical decisions
+- `docs/features/` - Feature specifications with user flows, routes, and implementation details
 
 ## Build and Run Commands
 
 ```bash
+# Quick setup (starts DB, runs migrations, generates code)
+make setup
+
 # Run the development server (htmgo includes hot reload)
-htmgo run
+make run
 
 # Build for production
-htmgo build
+make build
 
 # Run tests
-go test ./...
+make test
 
 # Run a single test
 go test -run TestName ./path/to/package
+
+# Database commands
+make db-up          # Start PostgreSQL
+make db-down        # Stop PostgreSQL
+make db-shell       # Open psql shell
+make db-reset       # Reset database (destroys data)
+
+# Migration commands
+make migrate-up     # Run pending migrations
+make migrate-down   # Rollback last migration
+make migrate-status # Show migration status
+make migrate-create name=create_foo  # Create new migration
+
+# Code generation
+make generate       # Generate sqlc code from queries
 ```
 
 ## Architecture
@@ -46,6 +68,8 @@ This project follows htmgo conventions with a layered architecture:
 - **chi** - HTTP router
 - **pgx** - PostgreSQL driver
 - **godotenv** - Environment variable loading
+- **goose** - Database migrations
+- **sqlc** - Type-safe SQL code generation
 
 ## Domain Entities
 
