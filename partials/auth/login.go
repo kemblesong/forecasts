@@ -3,6 +3,7 @@ package auth
 import (
 	"net/http"
 
+	c "github.com/kemblesong/forecasts/components"
 	"github.com/kemblesong/forecasts/internal/service"
 	"github.com/maddalax/htmgo/framework/h"
 	htmgoservice "github.com/maddalax/htmgo/framework/service"
@@ -16,46 +17,24 @@ func LoginForm(errorMsg string) *h.Element {
 		h.Attribute("hx-swap", "outerHTML"),
 
 		h.If(errorMsg != "",
-			h.Div(
-				h.Class("alert alert-error"),
-				h.Span(h.Text(errorMsg)),
-			),
+			c.AlertError(errorMsg),
 		),
 
-		h.Div(
-			h.Class("form-control"),
-			h.Label(
-				h.Class("label"),
-				h.Span(h.Class("label-text"), h.Text("Email")),
-			),
-			h.Input("email",
-				h.Type("email"),
-				h.Name("email"),
-				h.Class("input input-bordered w-full"),
-				h.Placeholder("you@company.com"),
-				h.Required(),
-			),
+		c.FormField("Email", "email",
+			c.WithInputType("email"),
+			c.WithPlaceholder("you@company.com"),
+			c.WithRequired(),
 		),
 
-		h.Div(
-			h.Class("form-control"),
-			h.Label(
-				h.Class("label"),
-				h.Span(h.Class("label-text"), h.Text("Password")),
-			),
-			h.Input("password",
-				h.Type("password"),
-				h.Name("password"),
-				h.Class("input input-bordered w-full"),
-				h.Placeholder("********"),
-				h.Required(),
-			),
+		c.FormField("Password", "password",
+			c.WithInputType("password"),
+			c.WithPlaceholder("********"),
+			c.WithRequired(),
 		),
 
-		h.Button(
-			h.Type("submit"),
-			h.Class("btn btn-primary w-full"),
-			h.Text("Sign In"),
+		c.ButtonPrimary("Sign In",
+			c.WithType("submit"),
+			c.WithClass("w-full"),
 		),
 	)
 }

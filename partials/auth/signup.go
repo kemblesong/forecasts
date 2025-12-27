@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strings"
 
+	c "github.com/kemblesong/forecasts/components"
 	"github.com/kemblesong/forecasts/internal/service"
 	"github.com/maddalax/htmgo/framework/h"
 	htmgoservice "github.com/maddalax/htmgo/framework/service"
@@ -17,77 +18,35 @@ func SignupForm(errorMsg string) *h.Element {
 		h.Attribute("hx-swap", "outerHTML"),
 
 		h.If(errorMsg != "",
-			h.Div(
-				h.Class("alert alert-error"),
-				h.Span(h.Text(errorMsg)),
-			),
+			c.AlertError(errorMsg),
 		),
 
-		h.Div(
-			h.Class("form-control"),
-			h.Label(
-				h.Class("label"),
-				h.Span(h.Class("label-text"), h.Text("Workspace Name")),
-			),
-			h.Input("workspace_name",
-				h.Type("text"),
-				h.Name("workspace_name"),
-				h.Class("input input-bordered w-full"),
-				h.Placeholder("Acme Corp"),
-				h.Required(),
-			),
+		c.FormField("Workspace Name", "workspace_name",
+			c.WithPlaceholder("Acme Corp"),
+			c.WithRequired(),
 		),
 
-		h.Div(
-			h.Class("form-control"),
-			h.Label(
-				h.Class("label"),
-				h.Span(h.Class("label-text"), h.Text("Your Name")),
-			),
-			h.Input("name",
-				h.Type("text"),
-				h.Name("name"),
-				h.Class("input input-bordered w-full"),
-				h.Placeholder("John Doe"),
-				h.Required(),
-			),
+		c.FormField("Your Name", "name",
+			c.WithPlaceholder("John Doe"),
+			c.WithRequired(),
 		),
 
-		h.Div(
-			h.Class("form-control"),
-			h.Label(
-				h.Class("label"),
-				h.Span(h.Class("label-text"), h.Text("Email")),
-			),
-			h.Input("email",
-				h.Type("email"),
-				h.Name("email"),
-				h.Class("input input-bordered w-full"),
-				h.Placeholder("you@company.com"),
-				h.Required(),
-			),
+		c.FormField("Email", "email",
+			c.WithInputType("email"),
+			c.WithPlaceholder("you@company.com"),
+			c.WithRequired(),
 		),
 
-		h.Div(
-			h.Class("form-control"),
-			h.Label(
-				h.Class("label"),
-				h.Span(h.Class("label-text"), h.Text("Password")),
-			),
-			h.Input("password",
-				h.Type("password"),
-				h.Name("password"),
-				h.Class("input input-bordered w-full"),
-				h.Placeholder("********"),
-				h.Required(),
-				h.MinLength(8),
-			),
+		c.FormField("Password", "password",
+			c.WithInputType("password"),
+			c.WithPlaceholder("********"),
+			c.WithRequired(),
+			c.WithMinLength(8),
 		),
 
-		h.Button(
-			h.Type("submit"),
-			h.Class("btn btn-primary w-full"),
-			h.Text("Create Workspace"),
+		c.ButtonPrimary("Create Workspace",
+			c.WithType("submit"),
+			c.WithClass("w-full"),
 		),
 	)
 }

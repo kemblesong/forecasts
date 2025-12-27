@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"strings"
 
+	c "github.com/kemblesong/forecasts/components"
 	"github.com/kemblesong/forecasts/internal/service"
 	"github.com/maddalax/htmgo/framework/h"
 	htmgoservice "github.com/maddalax/htmgo/framework/service"
@@ -17,78 +18,37 @@ func JoinForm(inviteCode string, errorMsg string) *h.Element {
 		h.Attribute("hx-swap", "outerHTML"),
 
 		h.If(errorMsg != "",
-			h.Div(
-				h.Class("alert alert-error"),
-				h.Span(h.Text(errorMsg)),
-			),
+			c.AlertError(errorMsg),
 		),
 
-		h.Div(
-			h.Class("form-control"),
-			h.Label(
-				h.Class("label"),
-				h.Span(h.Class("label-text"), h.Text("Invite Code")),
-			),
-			h.Input("invite_code",
-				h.Type("text"),
-				h.Name("invite_code"),
-				h.Class("input input-bordered w-full font-mono uppercase"),
-				h.Placeholder("ABC12345"),
-				h.Required(),
-				h.Value(inviteCode),
-			),
+		c.FormField("Invite Code", "invite_code",
+			c.WithPlaceholder("ABC12345"),
+			c.WithRequired(),
+			c.WithValue(inviteCode),
+			c.WithInputClass("font-mono uppercase"),
 		),
 
-		h.Div(
-			h.Class("form-control"),
-			h.Label(
-				h.Class("label"),
-				h.Span(h.Class("label-text"), h.Text("Your Name")),
-			),
-			h.Input("name",
-				h.Type("text"),
-				h.Name("name"),
-				h.Class("input input-bordered w-full"),
-				h.Placeholder("John Doe"),
-				h.Required(),
-			),
+		c.FormField("Your Name", "name",
+			c.WithPlaceholder("John Doe"),
+			c.WithRequired(),
 		),
 
-		h.Div(
-			h.Class("form-control"),
-			h.Label(
-				h.Class("label"),
-				h.Span(h.Class("label-text"), h.Text("Email")),
-			),
-			h.Input("email",
-				h.Type("email"),
-				h.Name("email"),
-				h.Class("input input-bordered w-full"),
-				h.Placeholder("you@company.com"),
-				h.Required(),
-			),
+		c.FormField("Email", "email",
+			c.WithInputType("email"),
+			c.WithPlaceholder("you@company.com"),
+			c.WithRequired(),
 		),
 
-		h.Div(
-			h.Class("form-control"),
-			h.Label(
-				h.Class("label"),
-				h.Span(h.Class("label-text"), h.Text("Password")),
-			),
-			h.Input("password",
-				h.Type("password"),
-				h.Name("password"),
-				h.Class("input input-bordered w-full"),
-				h.Placeholder("********"),
-				h.Required(),
-				h.MinLength(8),
-			),
+		c.FormField("Password", "password",
+			c.WithInputType("password"),
+			c.WithPlaceholder("********"),
+			c.WithRequired(),
+			c.WithMinLength(8),
 		),
 
-		h.Button(
-			h.Type("submit"),
-			h.Class("btn btn-primary w-full"),
-			h.Text("Join Workspace"),
+		c.ButtonPrimary("Join Workspace",
+			c.WithType("submit"),
+			c.WithClass("w-full"),
 		),
 	)
 }

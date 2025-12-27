@@ -5,6 +5,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgtype"
+	c "github.com/kemblesong/forecasts/components"
 	"github.com/kemblesong/forecasts/internal/repository"
 	"github.com/kemblesong/forecasts/internal/service"
 	"github.com/maddalax/htmgo/framework/h"
@@ -34,15 +35,7 @@ func MembersSection(users []repository.User, currentUserID pgtype.UUID) *h.Eleme
 					h.Class("flex items-center justify-between py-3"),
 					h.Div(
 						h.Class("flex items-center gap-3"),
-						// Avatar with initials
-						h.Div(
-							h.Class("avatar placeholder"),
-							h.Div(
-								h.Class("bg-neutral text-neutral-content w-10 rounded-full"),
-								h.Span(h.Text(initials)),
-							),
-						),
-						// Name and email
+						c.Avatar(initials),
 						h.Div(
 							h.Div(
 								h.Class("font-medium"),
@@ -56,26 +49,19 @@ func MembersSection(users []repository.User, currentUserID pgtype.UUID) *h.Eleme
 					),
 					h.Div(
 						h.Class("flex items-center gap-2"),
-						// Role badge
 						h.If(user.Role == "owner",
-							h.Span(
-								h.Class("badge badge-primary"),
-								h.Text("Owner"),
-							),
+							c.BadgePrimary("Owner"),
 						),
 						h.If(user.Role == "member",
-							h.Span(
-								h.Class("badge badge-ghost"),
-								h.Text("Member"),
-							),
+							c.BadgeGhost("Member"),
 						),
-						// Remove button (not for current user/owner)
 						h.If(!isCurrentUser,
-							h.Button(
-								h.Type("button"),
-								h.Class("btn btn-ghost btn-sm text-error"),
-								h.Attribute("onclick", "document.getElementById('remove-modal-"+uuidToString(user.ID)+"').showModal()"),
-								h.Text("Remove"),
+							c.ButtonGhost("Remove",
+								c.WithSize("sm"),
+								c.WithClass("text-error"),
+								c.WithAttrs(
+									h.Attribute("onclick", "document.getElementById('remove-modal-"+uuidToString(user.ID)+"').showModal()"),
+								),
 							),
 						),
 					),
@@ -83,7 +69,6 @@ func MembersSection(users []repository.User, currentUserID pgtype.UUID) *h.Eleme
 			}),
 		),
 
-		// Modals for each user (except current user)
 		h.List(users, func(user repository.User, index int) *h.Element {
 			isCurrentUser := user.ID == currentUserID
 			if isCurrentUser {
@@ -97,52 +82,27 @@ func MembersSection(users []repository.User, currentUserID pgtype.UUID) *h.Eleme
 func RemoveUserModal(user repository.User) *h.Element {
 	modalID := "remove-modal-" + uuidToString(user.ID)
 
-	return h.Dialog(
-		h.Id(modalID),
-		h.Class("modal"),
-		h.Div(
-			h.Class("modal-box"),
-			h.H3(
-				h.Class("font-bold text-lg"),
-				h.Text("Remove "+user.Name+"?"),
-			),
-			h.P(
-				h.Class("py-4"),
-				h.Text("Are you sure you want to remove "+user.Name+" from this workspace? Their positions and trades will be deleted, and any questions they created will be reassigned to you."),
-			),
-			h.Div(
-				h.Class("modal-action"),
-				h.Form(
-					h.Attribute("method", "dialog"),
-					h.Button(
-						h.Type("submit"),
-						h.Class("btn"),
-						h.Text("Cancel"),
-					),
-				),
-				h.Form(
-					h.Post(h.GetPartialPath(SubmitRemoveUser)),
-					h.HxTarget("#members-container"),
-					h.Attribute("hx-swap", "outerHTML"),
-					h.Input("user_id",
-						h.Type("hidden"),
-						h.Name("user_id"),
-						h.Value(uuidToString(user.ID)),
-					),
-					h.Button(
-						h.Type("submit"),
-						h.Class("btn btn-error"),
-						h.Attribute("onclick", "document.getElementById('"+modalID+"').close()"),
-						h.Text("Remove"),
-					),
-				),
+	confirmButton := h.Form(
+		h.Post(h.GetPartialPath(SubmitRemoveUser)),
+		h.HxTarget("#members-container"),
+		h.Attribute("hx-swap", "outerHTML"),
+		h.Input("hidden",
+			h.Name("user_id"),
+			h.Value(uuidToString(user.ID)),
+		),
+		c.ButtonError("Remove",
+			c.WithType("submit"),
+			c.WithAttrs(
+				h.Attribute("onclick", "document.getElementById('"+modalID+"').close()"),
 			),
 		),
-		h.Form(
-			h.Attribute("method", "dialog"),
-			h.Class("modal-backdrop"),
-			h.Button(h.Text("close")),
-		),
+	)
+
+	return c.ConfirmModal(
+		modalID,
+		"Remove "+user.Name+"?",
+		"Are you sure you want to remove "+user.Name+" from this workspace? Their positions and trades will be deleted, and any questions they created will be reassigned to you.",
+		confirmButton,
 	)
 }
 
@@ -202,19 +162,14 @@ func SubmitRemoveUser(ctx *h.RequestContext) *h.Partial {
 }
 
 func MembersSectionWithMessage(users []repository.User, currentUserID pgtype.UUID, message string, isSuccess bool) *h.Element {
-	alertClass := "alert-error"
-	if isSuccess {
-		alertClass = "alert-success"
-	}
-
 	return h.Div(
 		h.Class("space-y-4"),
 
-		h.If(message != "",
-			h.Div(
-				h.Class("alert "+alertClass),
-				h.Span(h.Text(message)),
-			),
+		h.If(message != "" && isSuccess,
+			c.AlertSuccess(message),
+		),
+		h.If(message != "" && !isSuccess,
+			c.AlertError(message),
 		),
 
 		h.P(
@@ -232,13 +187,7 @@ func MembersSectionWithMessage(users []repository.User, currentUserID pgtype.UUI
 					h.Class("flex items-center justify-between py-3"),
 					h.Div(
 						h.Class("flex items-center gap-3"),
-						h.Div(
-							h.Class("avatar placeholder"),
-							h.Div(
-								h.Class("bg-neutral text-neutral-content w-10 rounded-full"),
-								h.Span(h.Text(initials)),
-							),
-						),
+						c.Avatar(initials),
 						h.Div(
 							h.Div(
 								h.Class("font-medium"),
@@ -253,23 +202,18 @@ func MembersSectionWithMessage(users []repository.User, currentUserID pgtype.UUI
 					h.Div(
 						h.Class("flex items-center gap-2"),
 						h.If(user.Role == "owner",
-							h.Span(
-								h.Class("badge badge-primary"),
-								h.Text("Owner"),
-							),
+							c.BadgePrimary("Owner"),
 						),
 						h.If(user.Role == "member",
-							h.Span(
-								h.Class("badge badge-ghost"),
-								h.Text("Member"),
-							),
+							c.BadgeGhost("Member"),
 						),
 						h.If(!isCurrentUser,
-							h.Button(
-								h.Type("button"),
-								h.Class("btn btn-ghost btn-sm text-error"),
-								h.Attribute("onclick", "document.getElementById('remove-modal-"+uuidToString(user.ID)+"').showModal()"),
-								h.Text("Remove"),
+							c.ButtonGhost("Remove",
+								c.WithSize("sm"),
+								c.WithClass("text-error"),
+								c.WithAttrs(
+									h.Attribute("onclick", "document.getElementById('remove-modal-"+uuidToString(user.ID)+"').showModal()"),
+								),
 							),
 						),
 					),

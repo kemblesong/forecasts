@@ -5,49 +5,33 @@ import (
 	"net/http"
 	"strings"
 
+	c "github.com/kemblesong/forecasts/components"
 	"github.com/kemblesong/forecasts/internal/service"
 	"github.com/maddalax/htmgo/framework/h"
 	htmgoservice "github.com/maddalax/htmgo/framework/service"
 )
 
 func WorkspaceNameForm(currentName, message string, isSuccess bool) *h.Element {
-	alertClass := "alert-error"
-	if isSuccess {
-		alertClass = "alert-success"
-	}
-
 	return h.Form(
 		h.Class("space-y-4"),
 		h.Post(h.GetPartialPath(SubmitWorkspaceName)),
 		h.HxTarget("#workspace-name-form-container"),
 		h.Attribute("hx-swap", "outerHTML"),
 
-		h.If(message != "",
-			h.Div(
-				h.Class("alert "+alertClass),
-				h.Span(h.Text(message)),
-			),
+		h.If(message != "" && isSuccess,
+			c.AlertSuccess(message),
+		),
+		h.If(message != "" && !isSuccess,
+			c.AlertError(message),
 		),
 
-		h.Div(
-			h.Class("form-control"),
-			h.Label(
-				h.Class("label"),
-				h.Span(h.Class("label-text"), h.Text("Workspace Name")),
-			),
-			h.Input("workspace_name",
-				h.Type("text"),
-				h.Name("workspace_name"),
-				h.Value(currentName),
-				h.Class("input input-bordered w-full"),
-				h.Required(),
-			),
+		c.FormField("Workspace Name", "workspace_name",
+			c.WithValue(currentName),
+			c.WithRequired(),
 		),
 
-		h.Button(
-			h.Type("submit"),
-			h.Class("btn btn-primary"),
-			h.Text("Update Name"),
+		c.ButtonPrimary("Update Name",
+			c.WithType("submit"),
 		),
 	)
 }
@@ -115,19 +99,17 @@ func InviteLinkSection(inviteLink string) *h.Element {
 
 		h.Div(
 			h.Class("flex gap-2"),
-			h.Input("invite_link",
-				h.Type("text"),
+			h.Input("text",
 				h.Value(inviteLink),
-				h.Class("input input-bordered w-full font-mono text-sm"),
+				h.Class("input w-full font-mono text-sm"),
 				h.Attribute("readonly", "true"),
 				h.Id("invite-link-input"),
 			),
-			h.Button(
-				h.Type("button"),
-				h.Class("btn btn-outline"),
-				h.Id("copy-btn"),
-				h.Attribute("onclick", "navigator.clipboard.writeText(document.getElementById('invite-link-input').value); this.textContent = 'Copied!'; setTimeout(() => this.textContent = 'Copy', 2000)"),
-				h.Text("Copy"),
+			c.ButtonOutline("Copy",
+				c.WithAttrs(
+					h.Id("copy-btn"),
+					h.Attribute("onclick", "navigator.clipboard.writeText(document.getElementById('invite-link-input').value); this.textContent = 'Copied!'; setTimeout(() => this.textContent = 'Copy', 2000)"),
+				),
 			),
 		),
 
@@ -151,10 +133,8 @@ func InviteLinkSection(inviteLink string) *h.Element {
 				h.Post(h.GetPartialPath(SubmitRegenerateInviteCode)),
 				h.HxTarget("#invite-link-container"),
 				h.Attribute("hx-swap", "outerHTML"),
-				h.Button(
-					h.Type("submit"),
-					h.Class("btn btn-warning"),
-					h.Text("Regenerate"),
+				c.ButtonWarning("Regenerate",
+					c.WithType("submit"),
 				),
 			),
 		),

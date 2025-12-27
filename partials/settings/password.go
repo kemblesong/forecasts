@@ -1,78 +1,45 @@
 package settings
 
 import (
+	c "github.com/kemblesong/forecasts/components"
 	"github.com/kemblesong/forecasts/internal/service"
 	"github.com/maddalax/htmgo/framework/h"
 	htmgoservice "github.com/maddalax/htmgo/framework/service"
 )
 
 func PasswordForm(message string, isSuccess bool) *h.Element {
-	alertClass := "alert-error"
-	if isSuccess {
-		alertClass = "alert-success"
-	}
-
 	return h.Form(
 		h.Class("space-y-4"),
 		h.Post(h.GetPartialPath(SubmitPassword)),
 		h.HxTarget("#password-form-container"),
 		h.Attribute("hx-swap", "outerHTML"),
 
-		h.If(message != "",
-			h.Div(
-				h.Class("alert "+alertClass),
-				h.Span(h.Text(message)),
-			),
+		h.If(message != "" && isSuccess,
+			c.AlertSuccess(message),
+		),
+		h.If(message != "" && !isSuccess,
+			c.AlertError(message),
 		),
 
-		h.Div(
-			h.Class("form-control"),
-			h.Label(
-				h.Class("label"),
-				h.Span(h.Class("label-text"), h.Text("Current Password")),
-			),
-			h.Input("current_password",
-				h.Type("password"),
-				h.Name("current_password"),
-				h.Class("input input-bordered w-full"),
-				h.Required(),
-			),
+		c.FormField("Current Password", "current_password",
+			c.WithInputType("password"),
+			c.WithRequired(),
 		),
 
-		h.Div(
-			h.Class("form-control"),
-			h.Label(
-				h.Class("label"),
-				h.Span(h.Class("label-text"), h.Text("New Password")),
-			),
-			h.Input("new_password",
-				h.Type("password"),
-				h.Name("new_password"),
-				h.Class("input input-bordered w-full"),
-				h.Required(),
-				h.MinLength(8),
-			),
+		c.FormField("New Password", "new_password",
+			c.WithInputType("password"),
+			c.WithRequired(),
+			c.WithMinLength(8),
 		),
 
-		h.Div(
-			h.Class("form-control"),
-			h.Label(
-				h.Class("label"),
-				h.Span(h.Class("label-text"), h.Text("Confirm New Password")),
-			),
-			h.Input("confirm_password",
-				h.Type("password"),
-				h.Name("confirm_password"),
-				h.Class("input input-bordered w-full"),
-				h.Required(),
-				h.MinLength(8),
-			),
+		c.FormField("Confirm New Password", "confirm_password",
+			c.WithInputType("password"),
+			c.WithRequired(),
+			c.WithMinLength(8),
 		),
 
-		h.Button(
-			h.Type("submit"),
-			h.Class("btn btn-primary"),
-			h.Text("Change Password"),
+		c.ButtonPrimary("Change Password",
+			c.WithType("submit"),
 		),
 	)
 }

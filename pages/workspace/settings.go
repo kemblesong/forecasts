@@ -3,6 +3,7 @@ package workspace
 import (
 	"fmt"
 
+	c "github.com/kemblesong/forecasts/components"
 	"github.com/kemblesong/forecasts/internal/service"
 	"github.com/kemblesong/forecasts/pages"
 	"github.com/kemblesong/forecasts/partials/settings"
@@ -66,15 +67,9 @@ func Settings(ctx *h.RequestContext) *h.Page {
 					h.Text("Workspace Settings"),
 				),
 
-				// Workspace Name Section
 				h.Div(
-					h.Class("card bg-base-100 shadow-sm mb-6"),
-					h.Div(
-						h.Class("card-body"),
-						h.H2(
-							h.Class("card-title"),
-							h.Text("Workspace Name"),
-						),
+					h.Class("mb-6"),
+					c.SettingsCard("Workspace Name",
 						h.Div(
 							h.Id("workspace-name-form-container"),
 							settings.WorkspaceNameForm(workspace.Name, "", false),
@@ -82,15 +77,9 @@ func Settings(ctx *h.RequestContext) *h.Page {
 					),
 				),
 
-				// Invite Link Section
 				h.Div(
-					h.Class("card bg-base-100 shadow-sm mb-6"),
-					h.Div(
-						h.Class("card-body"),
-						h.H2(
-							h.Class("card-title"),
-							h.Text("Invite Link"),
-						),
+					h.Class("mb-6"),
+					c.SettingsCard("Invite Link",
 						h.Div(
 							h.Id("invite-link-container"),
 							settings.InviteLinkSection(inviteLink),
@@ -98,19 +87,10 @@ func Settings(ctx *h.RequestContext) *h.Page {
 					),
 				),
 
-				// Members Section
-				h.Div(
-					h.Class("card bg-base-100 shadow-sm"),
+				c.SettingsCard("Members",
 					h.Div(
-						h.Class("card-body"),
-						h.H2(
-							h.Class("card-title"),
-							h.Text("Members"),
-						),
-						h.Div(
-							h.Id("members-container"),
-							settings.MembersSection(users, user.ID),
-						),
+						h.Id("members-container"),
+						settings.MembersSection(users, user.ID),
 					),
 				),
 			),

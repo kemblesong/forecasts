@@ -1,6 +1,9 @@
 package pages
 
 import (
+	"fmt"
+
+	c "github.com/kemblesong/forecasts/components"
 	"github.com/kemblesong/forecasts/internal/repository"
 	"github.com/maddalax/htmgo/framework/h"
 )
@@ -57,8 +60,8 @@ func Navbar(user *repository.User) h.Ren {
 					h.Class("btn btn-ghost"),
 					h.Text(user.Name),
 					h.Span(
-						h.Class("badge badge-primary ml-2"),
-						h.TextF("%d credits", user.CreditBalance),
+						h.Class("ml-2"),
+						c.BadgePrimary(fmt.Sprintf("%d credits", user.CreditBalance)),
 					),
 				),
 				h.Ul(

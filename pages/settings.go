@@ -1,6 +1,7 @@
 package pages
 
 import (
+	c "github.com/kemblesong/forecasts/components"
 	"github.com/kemblesong/forecasts/internal/service"
 	"github.com/kemblesong/forecasts/partials/settings"
 	"github.com/maddalax/htmgo/framework/h"
@@ -34,35 +35,20 @@ func Settings(ctx *h.RequestContext) *h.Page {
 					h.Text("User Settings"),
 				),
 
-				// Profile Section
 				h.Div(
-					h.Class("card bg-base-100 shadow-sm mb-6"),
-					h.Div(
-						h.Class("card-body"),
-						h.H2(
-							h.Class("card-title"),
-							h.Text("Profile"),
-						),
+					h.Class("mb-6"),
+					c.SettingsCard("Profile",
 						h.Div(
 							h.Id("profile-form-container"),
-							settings.ProfileForm(user.Name, ""),
+							settings.ProfileForm(user.Name, "", false),
 						),
 					),
 				),
 
-				// Password Section
-				h.Div(
-					h.Class("card bg-base-100 shadow-sm"),
+				c.SettingsCard("Change Password",
 					h.Div(
-						h.Class("card-body"),
-						h.H2(
-							h.Class("card-title"),
-							h.Text("Change Password"),
-						),
-						h.Div(
-							h.Id("password-form-container"),
-							settings.PasswordForm("", false),
-						),
+						h.Id("password-form-container"),
+						settings.PasswordForm("", false),
 					),
 				),
 			),
