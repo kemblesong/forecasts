@@ -16,8 +16,11 @@ import (
 )
 
 var (
-	ErrInvalidInviteCode = errors.New("invalid invite code")
-	ErrWorkspaceNotFound = errors.New("workspace not found")
+	ErrInvalidInviteCode  = errors.New("invalid invite code")
+	ErrWorkspaceNotFound  = errors.New("workspace not found")
+	ErrNotWorkspaceOwner  = errors.New("user is not the workspace owner")
+	ErrCannotRemoveSelf   = errors.New("cannot remove yourself from workspace")
+	ErrUserNotInWorkspace = errors.New("user not in this workspace")
 )
 
 type WorkspaceService struct {
@@ -186,4 +189,117 @@ func (s *WorkspaceService) JoinByInviteCode(ctx context.Context, inviteCode, ema
 	}
 
 	return &workspace, &user, &session, nil
+}
+
+func (s *WorkspaceService) GetWorkspaceByID(ctx context.Context, workspaceID pgtype.UUID) (*repository.Workspace, error) {
+	ws, err := s.queries.GetWorkspaceByID(ctx, workspaceID)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrWorkspaceNotFound
+		}
+		return nil, err
+	}
+	return &ws, nil
+}
+
+func (s *WorkspaceService) UpdateWorkspaceName(ctx context.Context, workspaceID, userID pgtype.UUID, newName string) (*repository.Workspace, error) {
+	ws, err := s.queries.GetWorkspaceByID(ctx, workspaceID)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrWorkspaceNotFound
+		}
+		return nil, err
+	}
+
+	if ws.OwnerID != userID {
+		return nil, ErrNotWorkspaceOwner
+	}
+
+	updated, err := s.queries.UpdateWorkspaceName(ctx, repository.UpdateWorkspaceNameParams{
+		ID:   workspaceID,
+		Name: newName,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &updated, nil
+}
+
+func (s *WorkspaceService) RegenerateInviteCode(ctx context.Context, workspaceID, userID pgtype.UUID) (*repository.Workspace, error) {
+	ws, err := s.queries.GetWorkspaceByID(ctx, workspaceID)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrWorkspaceNotFound
+		}
+		return nil, err
+	}
+
+	if ws.OwnerID != userID {
+		return nil, ErrNotWorkspaceOwner
+	}
+
+	newCode := s.generateInviteCode()
+	updated, err := s.queries.UpdateWorkspaceInviteCode(ctx, repository.UpdateWorkspaceInviteCodeParams{
+		ID:         workspaceID,
+		InviteCode: newCode,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	return &updated, nil
+}
+
+func (s *WorkspaceService) GetWorkspaceUsers(ctx context.Context, workspaceID pgtype.UUID) ([]repository.User, error) {
+	return s.queries.GetUsersByWorkspace(ctx, workspaceID)
+}
+
+func (s *WorkspaceService) RemoveUser(ctx context.Context, workspaceID, ownerID, targetUserID pgtype.UUID) error {
+	// Verify workspace exists and caller is owner
+	ws, err := s.queries.GetWorkspaceByID(ctx, workspaceID)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrWorkspaceNotFound
+		}
+		return err
+	}
+
+	if ws.OwnerID != ownerID {
+		return ErrNotWorkspaceOwner
+	}
+
+	// Owner cannot remove themselves
+	if ownerID == targetUserID {
+		return ErrCannotRemoveSelf
+	}
+
+	// Verify target user is in this workspace
+	targetUser, err := s.queries.GetUserByID(ctx, targetUserID)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return ErrUserNotInWorkspace
+		}
+		return err
+	}
+	if targetUser.WorkspaceID != workspaceID {
+		return ErrUserNotInWorkspace
+	}
+
+	// Use transaction to reassign questions and delete user
+	return pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
+		qtx := s.queries.WithTx(tx)
+
+		// Reassign questions created by this user to the owner
+		err := qtx.ReassignQuestions(ctx, repository.ReassignQuestionsParams{
+			CreatedBy:   targetUserID,
+			CreatedBy_2: ownerID,
+		})
+		if err != nil {
+			return err
+		}
+
+		// Delete the user (positions and trades will cascade)
+		return qtx.DeleteUser(ctx, targetUserID)
+	})
 }

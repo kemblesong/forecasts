@@ -50,6 +50,15 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 	return i, err
 }
 
+const deleteUser = `-- name: DeleteUser :exec
+DELETE FROM users WHERE id = $1
+`
+
+func (q *Queries) DeleteUser(ctx context.Context, id pgtype.UUID) error {
+	_, err := q.db.Exec(ctx, deleteUser, id)
+	return err
+}
+
 const getLeaderboard = `-- name: GetLeaderboard :many
 SELECT id, email, name, avatar_url, workspace_id, role, credit_balance, password_hash, created_at FROM users
 WHERE workspace_id = $1
@@ -180,6 +189,60 @@ type UpdateUserCreditsParams struct {
 
 func (q *Queries) UpdateUserCredits(ctx context.Context, arg UpdateUserCreditsParams) (User, error) {
 	row := q.db.QueryRow(ctx, updateUserCredits, arg.ID, arg.CreditBalance)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.Name,
+		&i.AvatarUrl,
+		&i.WorkspaceID,
+		&i.Role,
+		&i.CreditBalance,
+		&i.PasswordHash,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const updateUserName = `-- name: UpdateUserName :one
+UPDATE users SET name = $2 WHERE id = $1
+RETURNING id, email, name, avatar_url, workspace_id, role, credit_balance, password_hash, created_at
+`
+
+type UpdateUserNameParams struct {
+	ID   pgtype.UUID `db:"id" json:"id"`
+	Name string      `db:"name" json:"name"`
+}
+
+func (q *Queries) UpdateUserName(ctx context.Context, arg UpdateUserNameParams) (User, error) {
+	row := q.db.QueryRow(ctx, updateUserName, arg.ID, arg.Name)
+	var i User
+	err := row.Scan(
+		&i.ID,
+		&i.Email,
+		&i.Name,
+		&i.AvatarUrl,
+		&i.WorkspaceID,
+		&i.Role,
+		&i.CreditBalance,
+		&i.PasswordHash,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const updateUserPassword = `-- name: UpdateUserPassword :one
+UPDATE users SET password_hash = $2 WHERE id = $1
+RETURNING id, email, name, avatar_url, workspace_id, role, credit_balance, password_hash, created_at
+`
+
+type UpdateUserPasswordParams struct {
+	ID           pgtype.UUID `db:"id" json:"id"`
+	PasswordHash string      `db:"password_hash" json:"password_hash"`
+}
+
+func (q *Queries) UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) (User, error) {
+	row := q.db.QueryRow(ctx, updateUserPassword, arg.ID, arg.PasswordHash)
 	var i User
 	err := row.Scan(
 		&i.ID,

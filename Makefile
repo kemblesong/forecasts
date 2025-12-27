@@ -15,7 +15,7 @@ HTMGO = go run github.com/maddalax/htmgo/cli/htmgo
 TAILWIND_VERSION = 4.1.8
 DAISYUI_VERSION = 5.0.38
 
-.PHONY: help db-up db-down db-logs db-shell db-reset migrate-up migrate-down migrate-down-all migrate-status migrate-create generate setup test build run clean css css-watch css-deps
+.PHONY: help db-up db-down db-logs db-shell db-reset db-seed db-reset-seed migrate-up migrate-down migrate-down-all migrate-status migrate-create generate setup test build run clean css css-watch css-deps
 
 help: ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -42,6 +42,11 @@ db-reset: ## Reset database (WARNING: destroys all data)
 	@echo "Waiting for PostgreSQL to be ready..."
 	@until docker compose exec -T postgres pg_isready -U forecasts -d forecasts > /dev/null 2>&1; do sleep 1; done
 	@echo "PostgreSQL is ready!"
+
+db-seed: ## Load seed data (requires migrations to be applied first)
+	@cd $(CURDIR) && psql "$(DB_URL)" -f internal/db/seed/seed.sql
+
+db-reset-seed: db-reset migrate-up db-seed ## Reset database and load seed data
 
 # Migration commands
 migrate-up: ## Run all pending migrations
@@ -109,8 +114,8 @@ test: ## Run tests
 build: css ## Build the application
 	$(HTMGO) build
 
-run: ## Run development server (run 'make css-watch' in another terminal)
-	$(HTMGO) run
+run: ## Run development server with hot reload (run 'make css-watch' in another terminal)
+	$(HTMGO) watch
 
 clean: ## Clean generated files and build artifacts
 	rm -rf dist/

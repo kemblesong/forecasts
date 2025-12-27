@@ -177,6 +177,20 @@ func (q *Queries) ListQuestionsByWorkspace(ctx context.Context, workspaceID pgty
 	return items, nil
 }
 
+const reassignQuestions = `-- name: ReassignQuestions :exec
+UPDATE questions SET created_by = $2 WHERE created_by = $1
+`
+
+type ReassignQuestionsParams struct {
+	CreatedBy   pgtype.UUID `db:"created_by" json:"created_by"`
+	CreatedBy_2 pgtype.UUID `db:"created_by_2" json:"created_by_2"`
+}
+
+func (q *Queries) ReassignQuestions(ctx context.Context, arg ReassignQuestionsParams) error {
+	_, err := q.db.Exec(ctx, reassignQuestions, arg.CreatedBy, arg.CreatedBy_2)
+	return err
+}
+
 const resolveQuestion = `-- name: ResolveQuestion :one
 UPDATE questions
 SET status = 'resolved', resolved_outcome = $2, resolved_at = NOW(), resolved_by = $3

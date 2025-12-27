@@ -116,3 +116,36 @@ func (s *AuthService) Logout(ctx context.Context, token string) error {
 func (s *AuthService) SessionDuration() time.Duration {
 	return s.sessionDuration
 }
+
+func (s *AuthService) UpdateUserName(ctx context.Context, userID pgtype.UUID, name string) (*repository.User, error) {
+	user, err := s.queries.UpdateUserName(ctx, repository.UpdateUserNameParams{
+		ID:   userID,
+		Name: name,
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &user, nil
+}
+
+func (s *AuthService) ChangePassword(ctx context.Context, userID pgtype.UUID, currentPassword, newPassword string) error {
+	user, err := s.queries.GetUserByID(ctx, userID)
+	if err != nil {
+		return err
+	}
+
+	if !s.CheckPassword(user.PasswordHash, currentPassword) {
+		return ErrInvalidCredentials
+	}
+
+	newHash, err := s.HashPassword(newPassword)
+	if err != nil {
+		return err
+	}
+
+	_, err = s.queries.UpdateUserPassword(ctx, repository.UpdateUserPasswordParams{
+		ID:           userID,
+		PasswordHash: newHash,
+	})
+	return err
+}

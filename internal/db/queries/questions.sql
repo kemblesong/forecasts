@@ -30,3 +30,6 @@ RETURNING *;
 
 -- name: CloseQuestion :exec
 UPDATE questions SET status = 'closed' WHERE id = $1;
+
+-- name: ReassignQuestions :exec
+UPDATE questions SET created_by = $2 WHERE created_by = $1;

@@ -19,6 +19,7 @@ type Querier interface {
 	CreateWorkspace(ctx context.Context, arg CreateWorkspaceParams) (Workspace, error)
 	DeleteExpiredSessions(ctx context.Context) error
 	DeleteSession(ctx context.Context, token string) error
+	DeleteUser(ctx context.Context, id pgtype.UUID) error
 	DeleteUserSessions(ctx context.Context, userID pgtype.UUID) error
 	GetLeaderboard(ctx context.Context, arg GetLeaderboardParams) ([]User, error)
 	GetPosition(ctx context.Context, arg GetPositionParams) (Position, error)
@@ -38,9 +39,14 @@ type Querier interface {
 	ListQuestionsByStatus(ctx context.Context, arg ListQuestionsByStatusParams) ([]Question, error)
 	ListQuestionsByWorkspace(ctx context.Context, workspaceID pgtype.UUID) ([]Question, error)
 	ListWorkspaces(ctx context.Context) ([]Workspace, error)
+	ReassignQuestions(ctx context.Context, arg ReassignQuestionsParams) error
 	ResolveQuestion(ctx context.Context, arg ResolveQuestionParams) (Question, error)
 	UpdateQuestionShares(ctx context.Context, arg UpdateQuestionSharesParams) (Question, error)
 	UpdateUserCredits(ctx context.Context, arg UpdateUserCreditsParams) (User, error)
+	UpdateUserName(ctx context.Context, arg UpdateUserNameParams) (User, error)
+	UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) (User, error)
+	UpdateWorkspaceInviteCode(ctx context.Context, arg UpdateWorkspaceInviteCodeParams) (Workspace, error)
+	UpdateWorkspaceName(ctx context.Context, arg UpdateWorkspaceNameParams) (Workspace, error)
 	UpdateWorkspaceOwner(ctx context.Context, arg UpdateWorkspaceOwnerParams) error
 	UpsertPosition(ctx context.Context, arg UpsertPositionParams) (Position, error)
 }

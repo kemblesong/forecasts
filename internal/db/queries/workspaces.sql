@@ -17,3 +17,11 @@ UPDATE workspaces SET owner_id = $2 WHERE id = $1;
 
 -- name: ListWorkspaces :many
 SELECT * FROM workspaces ORDER BY created_at DESC;
+
+-- name: UpdateWorkspaceName :one
+UPDATE workspaces SET name = $2 WHERE id = $1
+RETURNING *;
+
+-- name: UpdateWorkspaceInviteCode :one
+UPDATE workspaces SET invite_code = $2 WHERE id = $1
+RETURNING *;

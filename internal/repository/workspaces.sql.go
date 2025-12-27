@@ -128,6 +128,54 @@ func (q *Queries) ListWorkspaces(ctx context.Context) ([]Workspace, error) {
 	return items, nil
 }
 
+const updateWorkspaceInviteCode = `-- name: UpdateWorkspaceInviteCode :one
+UPDATE workspaces SET invite_code = $2 WHERE id = $1
+RETURNING id, name, slug, owner_id, invite_code, created_at
+`
+
+type UpdateWorkspaceInviteCodeParams struct {
+	ID         pgtype.UUID `db:"id" json:"id"`
+	InviteCode string      `db:"invite_code" json:"invite_code"`
+}
+
+func (q *Queries) UpdateWorkspaceInviteCode(ctx context.Context, arg UpdateWorkspaceInviteCodeParams) (Workspace, error) {
+	row := q.db.QueryRow(ctx, updateWorkspaceInviteCode, arg.ID, arg.InviteCode)
+	var i Workspace
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Slug,
+		&i.OwnerID,
+		&i.InviteCode,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
+const updateWorkspaceName = `-- name: UpdateWorkspaceName :one
+UPDATE workspaces SET name = $2 WHERE id = $1
+RETURNING id, name, slug, owner_id, invite_code, created_at
+`
+
+type UpdateWorkspaceNameParams struct {
+	ID   pgtype.UUID `db:"id" json:"id"`
+	Name string      `db:"name" json:"name"`
+}
+
+func (q *Queries) UpdateWorkspaceName(ctx context.Context, arg UpdateWorkspaceNameParams) (Workspace, error) {
+	row := q.db.QueryRow(ctx, updateWorkspaceName, arg.ID, arg.Name)
+	var i Workspace
+	err := row.Scan(
+		&i.ID,
+		&i.Name,
+		&i.Slug,
+		&i.OwnerID,
+		&i.InviteCode,
+		&i.CreatedAt,
+	)
+	return i, err
+}
+
 const updateWorkspaceOwner = `-- name: UpdateWorkspaceOwner :exec
 UPDATE workspaces SET owner_id = $2 WHERE id = $1
 `

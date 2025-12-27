@@ -1,7 +1,6 @@
 package pages
 
 import (
-	"github.com/kemblesong/forecasts/internal/handler"
 	"github.com/kemblesong/forecasts/internal/service"
 	"github.com/maddalax/htmgo/framework/h"
 	htmgoservice "github.com/maddalax/htmgo/framework/service"
@@ -24,52 +23,9 @@ func Index(ctx *h.RequestContext) *h.Page {
 		return nil
 	}
 
-	_ = handler.GetUser // imported for future use
-
 	return h.NewPage(
 		RootPage(
-			h.Div(
-				h.Class("navbar bg-base-100 shadow-lg"),
-				h.Div(
-					h.Class("flex-1"),
-					h.A(
-						h.Href("/"),
-						h.Class("btn btn-ghost text-xl"),
-						h.Text("Forecasts"),
-					),
-				),
-				h.Div(
-					h.Class("flex-none gap-2"),
-					h.Div(
-						h.Class("dropdown dropdown-end"),
-						h.Div(
-							h.TabIndex(0),
-							h.Role("button"),
-							h.Class("btn btn-ghost"),
-							h.Text(user.Name),
-							h.Span(
-								h.Class("badge badge-primary ml-2"),
-								h.TextF("%d credits", user.CreditBalance),
-							),
-						),
-						h.Ul(
-							h.TabIndex(0),
-							h.Class("menu menu-sm dropdown-content bg-base-100 rounded-box z-[1] mt-3 w-52 p-2 shadow"),
-							h.Li(
-								h.Form(
-									h.Method("POST"),
-									h.Action("/logout"),
-									h.Button(
-										h.Type("submit"),
-										h.Class("w-full text-left"),
-										h.Text("Logout"),
-									),
-								),
-							),
-						),
-					),
-				),
-			),
+			Navbar(user),
 			h.Div(
 				h.Class("container mx-auto p-4"),
 				h.Div(
