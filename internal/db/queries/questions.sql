@@ -33,3 +33,18 @@ UPDATE questions SET status = 'closed' WHERE id = $1;
 
 -- name: ReassignQuestions :exec
 UPDATE questions SET created_by = $2 WHERE created_by = $1;
+
+-- name: ListLiveQuestions :many
+SELECT q.*, u.name as creator_name
+FROM questions q
+JOIN users u ON q.created_by = u.id
+WHERE q.workspace_id = $1 AND q.status IN ('open', 'closed')
+ORDER BY q.created_at DESC;
+
+-- name: ListResolvedQuestions :many
+SELECT q.*, u.name as creator_name
+FROM questions q
+JOIN users u ON q.created_by = u.id
+WHERE q.workspace_id = $1 AND q.status = 'resolved'
+ORDER BY q.resolved_at DESC
+LIMIT $2;

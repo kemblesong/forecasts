@@ -90,6 +90,68 @@ func (q *Queries) GetQuestionByID(ctx context.Context, id pgtype.UUID) (Question
 	return i, err
 }
 
+const listLiveQuestions = `-- name: ListLiveQuestions :many
+SELECT q.id, q.workspace_id, q.title, q.description, q.status, q.resolution_deadline, q.resolved_outcome, q.yes_shares, q.no_shares, q.liquidity_param, q.created_by, q.created_at, q.resolved_at, q.resolved_by, u.name as creator_name
+FROM questions q
+JOIN users u ON q.created_by = u.id
+WHERE q.workspace_id = $1 AND q.status IN ('open', 'closed')
+ORDER BY q.created_at DESC
+`
+
+type ListLiveQuestionsRow struct {
+	ID                 pgtype.UUID        `db:"id" json:"id"`
+	WorkspaceID        pgtype.UUID        `db:"workspace_id" json:"workspace_id"`
+	Title              string             `db:"title" json:"title"`
+	Description        pgtype.Text        `db:"description" json:"description"`
+	Status             string             `db:"status" json:"status"`
+	ResolutionDeadline pgtype.Timestamptz `db:"resolution_deadline" json:"resolution_deadline"`
+	ResolvedOutcome    pgtype.Text        `db:"resolved_outcome" json:"resolved_outcome"`
+	YesShares          pgtype.Numeric     `db:"yes_shares" json:"yes_shares"`
+	NoShares           pgtype.Numeric     `db:"no_shares" json:"no_shares"`
+	LiquidityParam     pgtype.Numeric     `db:"liquidity_param" json:"liquidity_param"`
+	CreatedBy          pgtype.UUID        `db:"created_by" json:"created_by"`
+	CreatedAt          pgtype.Timestamptz `db:"created_at" json:"created_at"`
+	ResolvedAt         pgtype.Timestamptz `db:"resolved_at" json:"resolved_at"`
+	ResolvedBy         pgtype.UUID        `db:"resolved_by" json:"resolved_by"`
+	CreatorName        string             `db:"creator_name" json:"creator_name"`
+}
+
+func (q *Queries) ListLiveQuestions(ctx context.Context, workspaceID pgtype.UUID) ([]ListLiveQuestionsRow, error) {
+	rows, err := q.db.Query(ctx, listLiveQuestions, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListLiveQuestionsRow{}
+	for rows.Next() {
+		var i ListLiveQuestionsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.WorkspaceID,
+			&i.Title,
+			&i.Description,
+			&i.Status,
+			&i.ResolutionDeadline,
+			&i.ResolvedOutcome,
+			&i.YesShares,
+			&i.NoShares,
+			&i.LiquidityParam,
+			&i.CreatedBy,
+			&i.CreatedAt,
+			&i.ResolvedAt,
+			&i.ResolvedBy,
+			&i.CreatorName,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listQuestionsByStatus = `-- name: ListQuestionsByStatus :many
 SELECT id, workspace_id, title, description, status, resolution_deadline, resolved_outcome, yes_shares, no_shares, liquidity_param, created_by, created_at, resolved_at, resolved_by FROM questions
 WHERE workspace_id = $1 AND status = $2
@@ -166,6 +228,74 @@ func (q *Queries) ListQuestionsByWorkspace(ctx context.Context, workspaceID pgty
 			&i.CreatedAt,
 			&i.ResolvedAt,
 			&i.ResolvedBy,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
+const listResolvedQuestions = `-- name: ListResolvedQuestions :many
+SELECT q.id, q.workspace_id, q.title, q.description, q.status, q.resolution_deadline, q.resolved_outcome, q.yes_shares, q.no_shares, q.liquidity_param, q.created_by, q.created_at, q.resolved_at, q.resolved_by, u.name as creator_name
+FROM questions q
+JOIN users u ON q.created_by = u.id
+WHERE q.workspace_id = $1 AND q.status = 'resolved'
+ORDER BY q.resolved_at DESC
+LIMIT $2
+`
+
+type ListResolvedQuestionsParams struct {
+	WorkspaceID pgtype.UUID `db:"workspace_id" json:"workspace_id"`
+	Limit       int32       `db:"limit" json:"limit"`
+}
+
+type ListResolvedQuestionsRow struct {
+	ID                 pgtype.UUID        `db:"id" json:"id"`
+	WorkspaceID        pgtype.UUID        `db:"workspace_id" json:"workspace_id"`
+	Title              string             `db:"title" json:"title"`
+	Description        pgtype.Text        `db:"description" json:"description"`
+	Status             string             `db:"status" json:"status"`
+	ResolutionDeadline pgtype.Timestamptz `db:"resolution_deadline" json:"resolution_deadline"`
+	ResolvedOutcome    pgtype.Text        `db:"resolved_outcome" json:"resolved_outcome"`
+	YesShares          pgtype.Numeric     `db:"yes_shares" json:"yes_shares"`
+	NoShares           pgtype.Numeric     `db:"no_shares" json:"no_shares"`
+	LiquidityParam     pgtype.Numeric     `db:"liquidity_param" json:"liquidity_param"`
+	CreatedBy          pgtype.UUID        `db:"created_by" json:"created_by"`
+	CreatedAt          pgtype.Timestamptz `db:"created_at" json:"created_at"`
+	ResolvedAt         pgtype.Timestamptz `db:"resolved_at" json:"resolved_at"`
+	ResolvedBy         pgtype.UUID        `db:"resolved_by" json:"resolved_by"`
+	CreatorName        string             `db:"creator_name" json:"creator_name"`
+}
+
+func (q *Queries) ListResolvedQuestions(ctx context.Context, arg ListResolvedQuestionsParams) ([]ListResolvedQuestionsRow, error) {
+	rows, err := q.db.Query(ctx, listResolvedQuestions, arg.WorkspaceID, arg.Limit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []ListResolvedQuestionsRow{}
+	for rows.Next() {
+		var i ListResolvedQuestionsRow
+		if err := rows.Scan(
+			&i.ID,
+			&i.WorkspaceID,
+			&i.Title,
+			&i.Description,
+			&i.Status,
+			&i.ResolutionDeadline,
+			&i.ResolvedOutcome,
+			&i.YesShares,
+			&i.NoShares,
+			&i.LiquidityParam,
+			&i.CreatedBy,
+			&i.CreatedAt,
+			&i.ResolvedAt,
+			&i.ResolvedBy,
+			&i.CreatorName,
 		); err != nil {
 			return nil, err
 		}

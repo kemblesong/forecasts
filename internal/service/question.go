@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"math"
 	"math/big"
 	"strings"
 	"time"
@@ -89,4 +90,92 @@ func (s *QuestionService) ListOpenQuestions(ctx context.Context, workspaceID pgt
 		WorkspaceID: workspaceID,
 		Status:      "open",
 	})
+}
+
+// QuestionWithPrice extends a question with calculated LMSR prices and creator name
+type QuestionWithPrice struct {
+	repository.ListLiveQuestionsRow
+	YesPrice float64
+	NoPrice  float64
+}
+
+// ResolvedQuestionWithPrice extends a resolved question with calculated prices and creator name
+type ResolvedQuestionWithPrice struct {
+	repository.ListResolvedQuestionsRow
+	YesPrice float64
+	NoPrice  float64
+}
+
+// CalculateYesPrice computes YES probability using LMSR formula
+// P(yes) = e^(q_yes/b) / (e^(q_yes/b) + e^(q_no/b))
+func CalculateYesPrice(yesShares, noShares, liquidityParam float64) float64 {
+	if liquidityParam == 0 {
+		return 0.5
+	}
+	expYes := math.Exp(yesShares / liquidityParam)
+	expNo := math.Exp(noShares / liquidityParam)
+	return expYes / (expYes + expNo)
+}
+
+// numericToFloat64 converts pgtype.Numeric to float64
+func numericToFloat64(n pgtype.Numeric) float64 {
+	if !n.Valid {
+		return 0
+	}
+	f, err := n.Float64Value()
+	if err != nil {
+		return 0
+	}
+	return f.Float64
+}
+
+// ListLiveQuestions returns open and closed questions with calculated prices
+func (s *QuestionService) ListLiveQuestions(ctx context.Context, workspaceID pgtype.UUID) ([]QuestionWithPrice, error) {
+	rows, err := s.queries.ListLiveQuestions(ctx, workspaceID)
+	if err != nil {
+		return nil, err
+	}
+
+	results := make([]QuestionWithPrice, len(rows))
+	for i, row := range rows {
+		yesShares := numericToFloat64(row.YesShares)
+		noShares := numericToFloat64(row.NoShares)
+		b := numericToFloat64(row.LiquidityParam)
+
+		yesPrice := CalculateYesPrice(yesShares, noShares, b)
+
+		results[i] = QuestionWithPrice{
+			ListLiveQuestionsRow: row,
+			YesPrice:             yesPrice,
+			NoPrice:              1 - yesPrice,
+		}
+	}
+	return results, nil
+}
+
+// ListResolvedQuestions returns recently resolved questions with calculated prices
+func (s *QuestionService) ListResolvedQuestions(ctx context.Context, workspaceID pgtype.UUID, limit int32) ([]ResolvedQuestionWithPrice, error) {
+	rows, err := s.queries.ListResolvedQuestions(ctx, repository.ListResolvedQuestionsParams{
+		WorkspaceID: workspaceID,
+		Limit:       limit,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	results := make([]ResolvedQuestionWithPrice, len(rows))
+	for i, row := range rows {
+		yesShares := numericToFloat64(row.YesShares)
+		noShares := numericToFloat64(row.NoShares)
+		b := numericToFloat64(row.LiquidityParam)
+
+		yesPrice := CalculateYesPrice(yesShares, noShares, b)
+
+		results[i] = ResolvedQuestionWithPrice{
+			ListResolvedQuestionsRow: row,
+			YesPrice:                 yesPrice,
+			NoPrice:                  1 - yesPrice,
+		}
+	}
+	return results, nil
 }

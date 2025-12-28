@@ -13,6 +13,7 @@ import (
 	"github.com/kemblesong/forecasts/internal/handler"
 	"github.com/kemblesong/forecasts/internal/repository"
 	"github.com/kemblesong/forecasts/internal/service"
+	"github.com/kemblesong/forecasts/pages/questions"
 	"github.com/maddalax/htmgo/framework/h"
 	htmgoservice "github.com/maddalax/htmgo/framework/service"
 )
@@ -87,6 +88,12 @@ func main() {
 
 			// Logout handler
 			app.Router.Post("/logout", authHandler.Logout)
+
+			// Question detail page (dynamic route)
+			app.Router.Get("/questions/{id}", func(w http.ResponseWriter, r *http.Request) {
+				cc := r.Context().Value(h.RequestContextKey).(*h.RequestContext)
+				h.HtmlView(w, questions.View(cc))
+			})
 
 			// Protected routes can be added here with authMiddleware.RequireAuth
 			_ = authMiddleware // TODO: use for protected routes
