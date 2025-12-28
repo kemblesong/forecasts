@@ -92,6 +92,15 @@ func (s *QuestionService) ListOpenQuestions(ctx context.Context, workspaceID pgt
 	})
 }
 
+// GetQuestionByID returns a single question by ID
+func (s *QuestionService) GetQuestionByID(ctx context.Context, questionID pgtype.UUID) (*repository.Question, error) {
+	question, err := s.queries.GetQuestionByID(ctx, questionID)
+	if err != nil {
+		return nil, err
+	}
+	return &question, nil
+}
+
 // QuestionWithPrice extends a question with calculated LMSR prices and creator name
 type QuestionWithPrice struct {
 	repository.ListLiveQuestionsRow

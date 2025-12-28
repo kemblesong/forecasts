@@ -56,7 +56,7 @@ func Navbar(user *repository.User) h.Ren {
 			h.Class("flex-1 flex items-center gap-4"),
 			h.A(
 				h.Href("/"),
-				h.Class("btn btn-ghost text-xl"),
+				h.Class("btn btn-ghost text-xl itallic"),
 				h.Text("Forecasts"),
 			),
 			h.A(

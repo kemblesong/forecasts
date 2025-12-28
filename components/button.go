@@ -118,6 +118,12 @@ func ButtonError(text string, opts ...ButtonOption) *h.Element {
 	return Button(text, opts...)
 }
 
+// ButtonSuccess creates a success button.
+func ButtonSuccess(text string, opts ...ButtonOption) *h.Element {
+	opts = append([]ButtonOption{WithVariant("success")}, opts...)
+	return Button(text, opts...)
+}
+
 // ButtonWarning creates a warning button.
 func ButtonWarning(text string, opts ...ButtonOption) *h.Element {
 	opts = append([]ButtonOption{WithVariant("warning")}, opts...)
