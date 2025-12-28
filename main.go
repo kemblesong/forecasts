@@ -49,6 +49,7 @@ func main() {
 	queries := repository.New(pool)
 	authService := service.NewAuthService(queries, cfg.SessionDuration)
 	workspaceService := service.NewWorkspaceService(pool, queries, authService)
+	questionService := service.NewQuestionService(queries)
 
 	appConfig := &service.AppConfig{
 		CookieName:      cfg.CookieName,
@@ -66,6 +67,9 @@ func main() {
 	})
 	htmgoservice.Set(locator, htmgoservice.Singleton, func() *service.AppConfig {
 		return appConfig
+	})
+	htmgoservice.Set(locator, htmgoservice.Singleton, func() *service.QuestionService {
+		return questionService
 	})
 
 	authHandler := handler.NewAuthHandler(authService, cfg.CookieName)

@@ -18,7 +18,7 @@ DAISYUI_VERSION = 5.0.38
 .PHONY: help db-up db-down db-logs db-shell db-reset db-seed db-reset-seed migrate-up migrate-down migrate-down-all migrate-status migrate-create generate setup test build run clean css css-watch css-deps
 
 help: ## Show this help message
-	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
+	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/^[^:]*://' | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
 # Docker commands
 db-up: ## Start PostgreSQL container

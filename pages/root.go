@@ -43,11 +43,16 @@ func Navbar(user *repository.User) h.Ren {
 	return h.Div(
 		h.Class("navbar bg-base-100 shadow-sm"),
 		h.Div(
-			h.Class("flex-1"),
+			h.Class("flex-1 flex items-center gap-4"),
 			h.A(
 				h.Href("/"),
 				h.Class("btn btn-ghost text-xl"),
 				h.Text("Forecasts"),
+			),
+			h.A(
+				h.Href("/questions/new"),
+				h.Class("btn btn-primary btn-sm"),
+				h.Text("New Question"),
 			),
 		),
 		h.Div(

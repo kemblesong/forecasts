@@ -73,6 +73,67 @@ func WithInputAttrs(attrs ...h.Ren) FormFieldOption {
 	}
 }
 
+// TextAreaField creates a textarea form field with label using DaisyUI v5 fieldset pattern.
+func TextAreaField(label string, inputName string, opts ...FormFieldOption) *h.Element {
+	cfg := &formFieldConfig{
+		inputType:   "text",
+		placeholder: "",
+		value:       "",
+		required:    false,
+		readonly:    false,
+		inputClass:  "",
+		attrs:       nil,
+	}
+
+	for _, opt := range opts {
+		opt(cfg)
+	}
+
+	// Build textarea class
+	textareaClass := "textarea textarea-bordered w-full h-32"
+	if cfg.inputClass != "" {
+		textareaClass += " " + cfg.inputClass
+	}
+
+	// Build textarea children
+	textareaChildren := []h.Ren{
+		h.Name(inputName),
+		h.Class(textareaClass),
+	}
+
+	if cfg.placeholder != "" {
+		textareaChildren = append(textareaChildren, h.Placeholder(cfg.placeholder))
+	}
+
+	if cfg.required {
+		textareaChildren = append(textareaChildren, h.Required())
+	}
+
+	if cfg.readonly {
+		textareaChildren = append(textareaChildren, h.Attribute("readonly", "true"))
+	}
+
+	// Add extra attributes
+	textareaChildren = append(textareaChildren, cfg.attrs...)
+
+	// For textarea, value is set as text content, not attribute
+	textarea := h.TextArea(textareaChildren...)
+
+	return h.FieldSet(
+		h.Class("fieldset"),
+		h.Tag("legend",
+			h.Class("fieldset-legend"),
+			h.Text(label),
+		),
+		h.If(cfg.value != "",
+			h.TextArea(append(textareaChildren, h.Text(cfg.value))...),
+		),
+		h.If(cfg.value == "",
+			textarea,
+		),
+	)
+}
+
 // FormField creates a form field with label using DaisyUI v5 fieldset pattern.
 func FormField(label string, inputName string, opts ...FormFieldOption) *h.Element {
 	cfg := &formFieldConfig{
