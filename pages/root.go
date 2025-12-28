@@ -11,7 +11,7 @@ import (
 func RootPage(children ...h.Ren) h.Ren {
 	return h.Html(
 		h.HxExtension(h.BaseExtensions()),
-		h.Attribute("data-theme", "winter"),
+		h.Attribute("data-theme", "dim"),
 		h.Head(
 			h.Meta("viewport", "width=device-width, initial-scale=1"),
 			h.Meta("charset", "utf-8"),
