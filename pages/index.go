@@ -38,8 +38,8 @@ func Index(ctx *h.RequestContext) *h.Page {
 
 	return h.NewPage(
 		RootPage(
-			Navbar(user),
-			h.Div(
+			PageWithNavbar(user,
+				h.Div(
 				h.Class("container mx-auto p-4"),
 				// Welcome header
 				h.Div(
@@ -65,6 +65,7 @@ func Index(ctx *h.RequestContext) *h.Page {
 					resolvedQuestions,
 					"No resolved questions yet.",
 				),
+			),
 			),
 		),
 	)

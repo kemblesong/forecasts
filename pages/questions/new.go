@@ -27,8 +27,8 @@ func New(ctx *h.RequestContext) *h.Page {
 
 	return h.NewPage(
 		pages.RootPage(
-			pages.Navbar(user),
-			h.Div(
+			pages.PageWithNavbar(user,
+				h.Div(
 				h.Class("container mx-auto p-4 max-w-2xl"),
 				h.H1(
 					h.Class("text-3xl font-bold mb-6"),
@@ -38,6 +38,7 @@ func New(ctx *h.RequestContext) *h.Page {
 					h.Id("create-question-form-container"),
 					questions.CreateQuestionForm("", "", "", ""),
 				),
+			),
 			),
 		),
 	)

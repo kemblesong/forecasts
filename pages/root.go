@@ -39,6 +39,16 @@ func CenteredCard(children ...h.Ren) h.Ren {
 	)
 }
 
+func PageWithNavbar(user *repository.User, children ...h.Ren) h.Ren {
+	return h.Fragment(
+		Navbar(user),
+		h.Main(
+			h.Class("pt-6"),
+			h.Fragment(children...),
+		),
+	)
+}
+
 func Navbar(user *repository.User) h.Ren {
 	return h.Div(
 		h.Class("navbar bg-base-100 shadow-sm"),

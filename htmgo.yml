@@ -8,3 +8,5 @@ watch_ignore: [".git", "node_modules", "dist/*", "assets/css/*.mjs"]
 
 # files to watch for changes, supports glob patterns through https://github.com/bmatcuk/doublestar
 watch_files: ["**/*.go", "**/*.css"]
+
+automatic_page_routing_ignore: ["pages/root.go"]
