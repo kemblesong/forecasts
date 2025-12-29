@@ -16,6 +16,9 @@ func RootPage(children ...h.Ren) h.Ren {
 			h.Meta("viewport", "width=device-width, initial-scale=1"),
 			h.Meta("charset", "utf-8"),
 			h.Title(h.Text("Forecasts - Internal Prediction Market")),
+			h.Link("https://fonts.googleapis.com", "preconnect"),
+			h.UnsafeRaw(`<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`),
+			h.Link("https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&display=swap", "stylesheet"),
 			h.Link("/public/main.css", "stylesheet"),
 			h.Script("/public/htmgo.js"),
 		),
@@ -56,7 +59,7 @@ func Navbar(user *repository.User) h.Ren {
 			h.Class("flex-1 flex items-center gap-4"),
 			h.A(
 				h.Href("/"),
-				h.Class("btn btn-ghost text-xl itallic"),
+				h.Class("btn btn-ghost text-xl italic"),
 				h.Text("Forecasts"),
 			),
 			h.A(

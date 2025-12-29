@@ -127,6 +127,28 @@ When a question resolves:
 - Losing shares pay out 0 credits
 - Example: Alice bought 60 YES shares for 40 credits. If YES wins, she receives 60 credits (20 profit).
 
+## Trade Activity Timeline
+
+The question detail page displays an anonymous timeline of recent trades, showing market activity without revealing trader identities.
+
+### Display
+Each trade shows:
+- **Side**: YES (green) or NO (red)
+- **Shares**: Number of shares purchased
+- **Cost**: Credits spent
+- **Price impact**: Probability before → after (e.g., "42% → 47%")
+- **Timestamp**: Relative time (e.g., "2 hours ago", "1 day ago")
+
+### Privacy
+- Trades are fully anonymous - no user information is displayed
+- Helps users understand market dynamics without compromising privacy
+
+### Implementation
+- Location: `pages/questions/view.go`
+- Uses existing `GetTradesByQuestion` repository query
+- Limited to 20 most recent trades for performance
+- `timeAgo()` helper formats relative timestamps
+
 ## MVP Constraints
 
 - **Buy only**: No selling shares (V1+)

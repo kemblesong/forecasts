@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+@theme {
+    --font-sans: "Hanken Grotesk", sans-serif;
+}
+
 @source "../../**/*.go";
 @source "../../**/*.js";
 @source not "./daisyui{,*}.mjs";
@@ -7,8 +11,8 @@
 @plugin "./daisyui.mjs";
 @plugin "./daisyui-theme.mjs" {
     name: "dim";
-    default: false;
-    prefersdark: false;
+    default: true;
+    prefersdark: true;
     color-scheme: "dark";
     --color-base-100: oklch(30.857% 0.023 264.149);
     --color-base-200: oklch(28.036% 0.019 264.182);

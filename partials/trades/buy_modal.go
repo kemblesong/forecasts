@@ -52,6 +52,9 @@ func BuyModal(ctx *h.RequestContext) *h.Partial {
 
 	return h.NewPartial(
 		h.Div(
+			h.OnLoad(
+				h.EvalJs("document.getElementById('buy-modal').showModal()"),
+			),
 			c.Modal("buy-modal",
 				c.ModalBox(
 					c.ModalTitle(fmt.Sprintf("Buy %s Shares", sideUpper)),
@@ -116,8 +119,6 @@ func BuyModal(ctx *h.RequestContext) *h.Partial {
 				),
 				c.ModalBackdrop(),
 			),
-			// Auto-open the modal
-			h.Script("document.getElementById('buy-modal').showModal()"),
 		),
 	)
 }
@@ -209,10 +210,9 @@ func SubmitTrade(ctx *h.RequestContext) *h.Partial {
 	// Success - close modal and refresh page
 	return h.NewPartial(
 		h.Div(
-			// Close modal script
-			h.Script("document.getElementById('buy-modal').close()"),
-			// Trigger page refresh to show updated data
-			h.Script(fmt.Sprintf("window.location.href = '/questions/%s'", questionID)),
+			h.OnLoad(
+				h.EvalJs(fmt.Sprintf("document.getElementById('buy-modal').close(); window.location.href = '/questions/%s'", questionID)),
+			),
 		),
 	)
 }
@@ -235,6 +235,9 @@ func previewError(msg string) *h.Element {
 
 func tradeError(msg string) *h.Element {
 	return h.Div(
+		h.OnLoad(
+			h.EvalJs("document.getElementById('buy-modal').showModal()"),
+		),
 		c.Modal("buy-modal",
 			c.ModalBox(
 				c.ModalTitle("Trade Failed"),
@@ -248,7 +251,6 @@ func tradeError(msg string) *h.Element {
 			),
 			c.ModalBackdrop(),
 		),
-		h.Script("document.getElementById('buy-modal').showModal()"),
 	)
 }
 

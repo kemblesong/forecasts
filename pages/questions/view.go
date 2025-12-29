@@ -3,6 +3,8 @@ package questions
 import (
 	"errors"
 	"fmt"
+	"strings"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
@@ -77,6 +79,9 @@ func View(ctx *h.RequestContext) *h.Page {
 	// Get volume
 	volume, _ := queries.GetTotalVolumeByQuestion(ctx.Request.Context(), question.ID)
 
+	// Get trades for timeline
+	allTrades, _ := queries.GetTradesByQuestion(ctx.Request.Context(), question.ID)
+
 	return h.NewPage(
 		pages.RootPage(
 			pages.PageWithNavbar(user,
@@ -140,6 +145,9 @@ func View(ctx *h.RequestContext) *h.Page {
 
 							// User's position (if any)
 							h.If(hasPosition, positionCard(position)),
+
+							// Trade timeline
+							tradeTimeline(allTrades),
 
 							// Metadata
 							h.Div(
@@ -252,4 +260,95 @@ func numericToFloat64(n pgtype.Numeric) float64 {
 		return 0
 	}
 	return f.Float64
+}
+
+func timeAgo(t time.Time) string {
+	now := time.Now()
+	diff := now.Sub(t)
+
+	switch {
+	case diff < time.Minute:
+		return "just now"
+	case diff < time.Hour:
+		mins := int(diff.Minutes())
+		if mins == 1 {
+			return "1 minute ago"
+		}
+		return fmt.Sprintf("%d minutes ago", mins)
+	case diff < 24*time.Hour:
+		hours := int(diff.Hours())
+		if hours == 1 {
+			return "1 hour ago"
+		}
+		return fmt.Sprintf("%d hours ago", hours)
+	case diff < 7*24*time.Hour:
+		days := int(diff.Hours() / 24)
+		if days == 1 {
+			return "1 day ago"
+		}
+		return fmt.Sprintf("%d days ago", days)
+	default:
+		return t.Format("Jan 2")
+	}
+}
+
+func tradeTimeline(trades []repository.Trade) *h.Element {
+	if len(trades) == 0 {
+		return h.Empty()
+	}
+
+	// Limit to most recent 20 trades
+	displayTrades := trades
+	if len(trades) > 20 {
+		displayTrades = trades[:20]
+	}
+
+	return h.Div(
+		h.Class("bg-base-200 rounded-lg p-4 mb-6"),
+		h.H3(
+			h.Class("font-semibold mb-3"),
+			h.Text("Trade Activity"),
+		),
+		h.Div(
+			h.List(displayTrades, func(trade repository.Trade, index int) *h.Element {
+				shares := numericToFloat64(trade.Shares)
+				cost := numericToFloat64(trade.Cost)
+				priceBefore := numericToFloat64(trade.PriceBefore) * 100
+				priceAfter := numericToFloat64(trade.PriceAfter) * 100
+
+				sideClass := "text-success"
+				sideText := "YES"
+				if strings.ToLower(trade.Side) == "no" {
+					sideClass = "text-error"
+					sideText = "NO"
+				}
+
+				return h.Div(
+					h.Class("flex items-start justify-between py-3 border-b border-base-300 last:border-b-0"),
+					h.Div(
+						h.Class("flex-1"),
+						h.Div(
+							h.Class("flex items-center gap-2"),
+							h.Span(
+								h.Class("font-semibold "+sideClass),
+								h.Text(sideText),
+							),
+							h.Span(
+								h.Class("text-sm"),
+								h.TextF("%.1f shares for %.0f credits", shares, cost),
+							),
+						),
+						h.Div(
+							h.Class("text-xs text-base-content/60 mt-1"),
+							h.TextF("%.0f%% → %.0f%%", priceBefore, priceAfter),
+						),
+					),
+					h.Span(
+						h.Class("text-xs text-base-content/50"),
+						h.Text(timeAgo(trade.CreatedAt.Time)),
+					),
+				)
+			}),
+		),
+	)
 }
