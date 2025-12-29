@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 
+	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	c "github.com/kemblesong/forecasts/components"
@@ -35,7 +36,7 @@ func View(ctx *h.RequestContext) *h.Page {
 		return nil
 	}
 
-	questionID := ctx.Request.PathValue("id")
+	questionID := chi.URLParam(ctx.Request, "id")
 
 	// Get question details
 	question, err := questionService.GetQuestionByID(ctx.Request.Context(), parseUUID(questionID))
