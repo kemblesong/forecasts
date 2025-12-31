@@ -1,0 +1,79 @@
+package layouts
+
+import (
+	"fmt"
+
+	"github.com/kemblesong/forecasts/internal/repository"
+	"github.com/kemblesong/forecasts/templates/components"
+)
+
+// RootPage is the root HTML layout wrapper.
+templ RootPage() {
+	<!DOCTYPE html>
+	<html data-theme="dim" hx-ext="response-targets">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>Forecasts - Internal Prediction Market</title>
+			<link rel="preconnect" href="https://fonts.googleapis.com"/>
+			<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+			<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet"/>
+			<link href="/public/main.css" rel="stylesheet"/>
+			<script src="/public/htmgo.js"></script>
+		</head>
+		<body class="min-h-screen bg-base-200">
+			{ children... }
+		</body>
+	</html>
+}
+
+// PageWithNavbar wraps page content with a navbar.
+templ PageWithNavbar(user *repository.User) {
+	@Navbar(user)
+	<main class="pt-6">
+		{ children... }
+	</main>
+}
+
+// Navbar renders the main navigation bar.
+templ Navbar(user *repository.User) {
+	<div class="navbar bg-base-100 shadow-sm">
+		<div class="flex-1 flex items-center gap-4">
+			<a href="/" class="btn btn-ghost text-xl italic">Forecasts</a>
+			<a href="/questions/new" class="btn btn-primary btn-sm">New Question</a>
+		</div>
+		<div class="flex-none gap-2">
+			<div class="dropdown dropdown-end">
+				<div tabindex="0" role="button" class="btn btn-ghost">
+					{ user.Name }
+					<span class="ml-2">
+						@components.BadgePrimary(fmt.Sprintf("%d credits", user.CreditBalance))
+					</span>
+				</div>
+				<ul tabindex="0" class="menu menu-sm dropdown-content bg-base-100 rounded-box z-[1] mt-3 w-52 p-2 shadow-sm">
+					<li><a href="/settings">User Settings</a></li>
+					if user.Role == "owner" {
+						<li><a href="/workspace/settings">Workspace Settings</a></li>
+					}
+					<li>
+						<form method="POST" action="/logout">
+							<button type="submit" class="w-full text-left">Logout</button>
+						</form>
+					</li>
+				</ul>
+			</div>
+		</div>
+	</div>
+}
+
+// CenteredCard creates a centered card for auth pages.
+// Includes full-screen centering with proper sizing.
+templ CenteredCard() {
+	<div class="min-h-screen flex items-center justify-center p-4">
+		<div class="card w-full max-w-md bg-base-100 shadow-sm">
+			<div class="card-body">
+				{ children... }
+			</div>
+		</div>
+	</div>
+}

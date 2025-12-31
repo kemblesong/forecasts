@@ -1,0 +1,29 @@
+package components
+
+// Alert creates an alert with the specified type and message.
+// Valid types: info, success, warning, error
+templ Alert(alertType string, message string) {
+	<div role="alert" class={ "alert alert-" + alertType }>
+		<span>{ message }</span>
+	</div>
+}
+
+// AlertError creates an error alert.
+templ AlertError(message string) {
+	@Alert("error", message)
+}
+
+// AlertSuccess creates a success alert.
+templ AlertSuccess(message string) {
+	@Alert("success", message)
+}
+
+// AlertWarning creates a warning alert.
+templ AlertWarning(message string) {
+	@Alert("warning", message)
+}
+
+// AlertInfo creates an info alert.
+templ AlertInfo(message string) {
+	@Alert("info", message)
+}

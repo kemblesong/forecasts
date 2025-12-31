@@ -1,0 +1,56 @@
+package components
+
+// Modal creates a modal dialog.
+templ Modal(id string) {
+	<dialog id={ id } class="modal">
+		{ children... }
+	</dialog>
+}
+
+// ModalBox creates the modal content container.
+templ ModalBox() {
+	<div class="modal-box">
+		{ children... }
+	</div>
+}
+
+// ModalTitle creates a modal title.
+templ ModalTitle(text string) {
+	<h3 class="text-lg font-bold">{ text }</h3>
+}
+
+// ModalAction creates the modal action container.
+templ ModalAction() {
+	<div class="modal-action">
+		{ children... }
+	</div>
+}
+
+// ModalBackdrop creates the modal backdrop (click-to-close).
+templ ModalBackdrop() {
+	<form method="dialog" class="modal-backdrop">
+		<button>close</button>
+	</form>
+}
+
+// ModalCancelButton creates a cancel button that closes the modal.
+templ ModalCancelButton(text string) {
+	<form method="dialog">
+		<button type="submit" class="btn">{ text }</button>
+	</form>
+}
+
+// ConfirmModal creates a confirmation modal dialog.
+templ ConfirmModal(id, title, message string, confirmAttrs templ.Attributes) {
+	@Modal(id) {
+		@ModalBox() {
+			@ModalTitle(title)
+			<p class="py-4">{ message }</p>
+			@ModalAction() {
+				@ModalCancelButton("Cancel")
+				<button class="btn btn-primary" { confirmAttrs... }>Confirm</button>
+			}
+		}
+		@ModalBackdrop()
+	}
+}

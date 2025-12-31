@@ -9,13 +9,13 @@ MIGRATIONS_DIR = internal/db/migrations
 # Tool commands (using go run ensures correct versions from go.mod)
 GOOSE = go run github.com/pressly/goose/v3/cmd/goose
 SQLC = go run github.com/sqlc-dev/sqlc/cmd/sqlc
-HTMGO = go run github.com/maddalax/htmgo/cli/htmgo
+TEMPL = go run github.com/a-h/templ/cmd/templ
 
 # Tailwind/DaisyUI versions
 TAILWIND_VERSION = 4.1.8
 DAISYUI_VERSION = 5.0.38
 
-.PHONY: help db-up db-down db-logs db-shell db-reset db-seed db-reset-seed migrate-up migrate-down migrate-down-all migrate-status migrate-create generate setup test build run clean css css-watch css-deps
+.PHONY: help db-up db-down db-logs db-shell db-reset db-seed db-reset-seed migrate-up migrate-down migrate-down-all migrate-status migrate-create generate templ-generate setup test build run dev clean css css-watch css-deps
 
 help: ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/^[^:]*://' | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -69,6 +69,9 @@ migrate-create: ## Create new migration (usage: make migrate-create name=create_
 generate: ## Generate sqlc code
 	$(SQLC) generate
 
+templ-generate: ## Generate templ code
+	$(TEMPL) generate
+
 # CSS dependencies (standalone tailwindcss + daisyui)
 css-deps: ## Download Tailwind CSS and DaisyUI
 	@echo "Downloading Tailwind CSS v$(TAILWIND_VERSION)..."
@@ -106,18 +109,20 @@ css-watch: ## Watch and rebuild CSS on changes
 	./tailwindcss -i assets/css/input.css -o assets/dist/main.css --watch
 
 # Development
-setup: db-up migrate-up generate css ## Complete development setup
+setup: db-up migrate-up generate templ-generate css ## Complete development setup
 
 test: ## Run tests
 	go test ./...
 
-build: css ## Build the application
-	$(HTMGO) build
+build: templ-generate css ## Build the application
+	go build -o bin/server .
 
-run: ## Run development server with hot reload (run 'make css-watch' in another terminal)
-	$(HTMGO) watch
+run: ## Run the server
+	go run .
+
+dev: ## Run development server with templ watch (run 'make css-watch' in another terminal)
+	$(TEMPL) generate --watch --proxy="http://localhost:8080" --cmd="go run ."
 
 clean: ## Clean generated files and build artifacts
-	rm -rf dist/
-	rm -rf .htmgo/
+	rm -rf bin/
 	rm -rf assets/dist/main.css

@@ -1,0 +1,97 @@
+package components
+
+import "strconv"
+
+// FormField creates a form field with label using DaisyUI v5 fieldset pattern.
+// inputType: text, email, password, number, etc.
+// For HTMX or other attributes, use the attrs parameter.
+templ FormField(label, name, inputType, placeholder, value string, required bool, attrs templ.Attributes) {
+	<fieldset class="fieldset">
+		<legend class="fieldset-legend">{ label }</legend>
+		<input
+			type={ inputType }
+			name={ name }
+			class="input w-full"
+			if placeholder != "" {
+				placeholder={ placeholder }
+			}
+			if value != "" {
+				value={ value }
+			}
+			if required {
+				required
+			}
+			{ attrs... }
+		/>
+	</fieldset>
+}
+
+// FormFieldReadonly creates a readonly form field.
+templ FormFieldReadonly(label, name, inputType, value string) {
+	<fieldset class="fieldset">
+		<legend class="fieldset-legend">{ label }</legend>
+		<input
+			type={ inputType }
+			name={ name }
+			class="input w-full"
+			value={ value }
+			readonly
+		/>
+	</fieldset>
+}
+
+// FormFieldWithMinLength creates a form field with a minimum length requirement.
+templ FormFieldWithMinLength(label, name, inputType, placeholder string, required bool, minLength int, attrs templ.Attributes) {
+	<fieldset class="fieldset">
+		<legend class="fieldset-legend">{ label }</legend>
+		<input
+			type={ inputType }
+			name={ name }
+			class="input w-full"
+			if placeholder != "" {
+				placeholder={ placeholder }
+			}
+			if required {
+				required
+			}
+			if minLength > 0 {
+				minlength={ strconv.Itoa(minLength) }
+			}
+			{ attrs... }
+		/>
+	</fieldset>
+}
+
+// TextAreaField creates a textarea form field with label using DaisyUI v5 fieldset pattern.
+templ TextAreaField(label, name, placeholder, value string, required bool, attrs templ.Attributes) {
+	<fieldset class="fieldset">
+		<legend class="fieldset-legend">{ label }</legend>
+		<textarea
+			name={ name }
+			class="textarea textarea-bordered w-full h-32"
+			if placeholder != "" {
+				placeholder={ placeholder }
+			}
+			if required {
+				required
+			}
+			{ attrs... }
+		>{ value }</textarea>
+	</fieldset>
+}
+
+// SimpleFormField creates a simple form field with just label and name.
+// Useful when you need minimal configuration.
+templ SimpleFormField(label, name, inputType string, required bool) {
+	@FormField(label, name, inputType, "", "", required, nil)
+}
+
+// EmailField creates an email input field.
+templ EmailField(label, name, placeholder string, required bool, attrs templ.Attributes) {
+	@FormField(label, name, "email", placeholder, "", required, attrs)
+}
+
+// PasswordField creates a password input field.
+templ PasswordField(label, name, placeholder string, required bool, attrs templ.Attributes) {
+	@FormField(label, name, "password", placeholder, "", required, attrs)
+}

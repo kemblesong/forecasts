@@ -1,0 +1,191 @@
+package components
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/kemblesong/forecasts/internal/service"
+)
+
+// QuestionCard renders a clickable question card for the dashboard.
+templ QuestionCard(q service.QuestionWithPrice) {
+	<a
+		href={ templ.SafeURL(fmt.Sprintf("/questions/%s", uuidToString(q.ID))) }
+		class="card bg-base-100 shadow-sm hover:shadow-md transition-shadow cursor-pointer block"
+	>
+		<div class="card-body">
+			// Header with title and status
+			<div class="flex justify-between items-start gap-2 mb-2">
+				<h2 class="card-title text-lg line-clamp-2 flex-1">{ q.Title }</h2>
+				@statusBadge(q.Status, "")
+			</div>
+			// Description (truncated)
+			if q.Description.Valid && q.Description.String != "" {
+				<p class="text-sm text-base-content/70 line-clamp-2 mb-4">{ q.Description.String }</p>
+			}
+			// Probability bar
+			@ProbabilityBar(int(q.YesPrice * 100))
+			// Prices display
+			<div class="flex justify-between mt-2 text-sm font-medium">
+				<span class="text-success">{ fmt.Sprintf("YES %d%%", int(q.YesPrice*100)) }</span>
+				<span class="text-error">{ fmt.Sprintf("NO %d%%", 100-int(q.YesPrice*100)) }</span>
+			</div>
+			// Footer with metadata
+			<div class="flex justify-between items-center mt-4 text-xs text-base-content/60">
+				<span>{ fmt.Sprintf("by %s", q.CreatorName) }</span>
+				if deadlineText := formatDeadline(q.ResolutionDeadline); deadlineText != "" {
+					<span>{ deadlineText }</span>
+				}
+			</div>
+		</div>
+	</a>
+}
+
+// ResolvedQuestionCard renders a resolved question card.
+templ ResolvedQuestionCard(q service.ResolvedQuestionWithPrice) {
+	<a
+		href={ templ.SafeURL(fmt.Sprintf("/questions/%s", uuidToString(q.ID))) }
+		class="card bg-base-100 shadow-sm hover:shadow-md transition-shadow cursor-pointer block"
+	>
+		<div class="card-body">
+			// Header with title and status
+			<div class="flex justify-between items-start gap-2 mb-2">
+				<h2 class="card-title text-lg line-clamp-2 flex-1">{ q.Title }</h2>
+				@statusBadge(q.Status, getOutcome(q.ResolvedOutcome))
+			</div>
+			// Description (truncated)
+			if q.Description.Valid && q.Description.String != "" {
+				<p class="text-sm text-base-content/70 line-clamp-2 mb-4">{ q.Description.String }</p>
+			}
+			// Final probability bar
+			@ProbabilityBar(int(q.YesPrice * 100))
+			// Final prices display
+			<div class="flex justify-between mt-2 text-sm font-medium">
+				<span class="text-success">{ fmt.Sprintf("YES %d%%", int(q.YesPrice*100)) }</span>
+				<span class="text-error">{ fmt.Sprintf("NO %d%%", 100-int(q.YesPrice*100)) }</span>
+			</div>
+			// Footer with metadata
+			<div class="flex justify-between items-center mt-4 text-xs text-base-content/60">
+				<span>{ fmt.Sprintf("by %s", q.CreatorName) }</span>
+				if q.ResolvedAt.Valid {
+					<span>{ fmt.Sprintf("Resolved %s", q.ResolvedAt.Time.Format("Jan 2")) }</span>
+				}
+			</div>
+		</div>
+	</a>
+}
+
+// ProbabilityBar renders a horizontal bar showing YES/NO split.
+templ ProbabilityBar(yesPct int) {
+	<div class="w-full bg-base-300 rounded-full h-2.5 flex overflow-hidden">
+		<div class="bg-success h-full" style={ fmt.Sprintf("width: %d%%", yesPct) }></div>
+		<div class="bg-error h-full" style={ fmt.Sprintf("width: %d%%", 100-yesPct) }></div>
+	</div>
+}
+
+// QuestionGrid renders a grid of live question cards.
+templ QuestionGrid(questions []service.QuestionWithPrice) {
+	<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+		for _, q := range questions {
+			@QuestionCard(q)
+		}
+	</div>
+}
+
+// ResolvedQuestionGrid renders a grid of resolved question cards.
+templ ResolvedQuestionGrid(questions []service.ResolvedQuestionWithPrice) {
+	<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+		for _, q := range questions {
+			@ResolvedQuestionCard(q)
+		}
+	</div>
+}
+
+// QuestionSection renders a section with title and grid for live questions.
+templ QuestionSection(title string, questions []service.QuestionWithPrice, emptyMessage string) {
+	<div class="mb-8">
+		<h2 class="text-2xl font-bold mb-4">{ title }</h2>
+		if len(questions) == 0 {
+			<div class="text-base-content/60 text-center py-8">{ emptyMessage }</div>
+		} else {
+			@QuestionGrid(questions)
+		}
+	</div>
+}
+
+// ResolvedQuestionSection renders a section with title and grid for resolved questions.
+templ ResolvedQuestionSection(title string, questions []service.ResolvedQuestionWithPrice, emptyMessage string) {
+	<div class="mb-8">
+		<h2 class="text-2xl font-bold mb-4">{ title }</h2>
+		if len(questions) == 0 {
+			<div class="text-base-content/60 text-center py-8">{ emptyMessage }</div>
+		} else {
+			@ResolvedQuestionGrid(questions)
+		}
+	</div>
+}
+
+// statusBadge returns the appropriate badge for a question status.
+templ statusBadge(status string, resolvedOutcome string) {
+	switch status {
+		case "open":
+			@BadgeSuccess("Open")
+		case "closed":
+			@BadgeWarning("Closed")
+		case "resolved":
+			if resolvedOutcome == "yes" {
+				@BadgeInfo("YES")
+			} else {
+				@BadgeError("NO")
+			}
+		default:
+			@BadgeNeutral(status)
+	}
+}
+
+// formatDeadline formats a timestamp for display.
+func formatDeadline(t pgtype.Timestamptz) string {
+	if !t.Valid {
+		return ""
+	}
+
+	now := time.Now()
+	deadline := t.Time
+
+	if deadline.Before(now) {
+		return "Ended " + deadline.Format("Jan 2")
+	}
+
+	days := int(deadline.Sub(now).Hours() / 24)
+	if days == 0 {
+		return "Ends today"
+	} else if days == 1 {
+		return "Ends tomorrow"
+	} else if days < 7 {
+		return fmt.Sprintf("Ends in %d days", days)
+	}
+	return "Ends " + deadline.Format("Jan 2")
+}
+
+// getOutcome extracts the outcome string from a nullable field.
+func getOutcome(o pgtype.Text) string {
+	if o.Valid {
+		return o.String
+	}
+	return ""
+}
+
+// uuidToString converts pgtype.UUID to string.
+func uuidToString(u pgtype.UUID) string {
+	if !u.Valid {
+		return ""
+	}
+	b := u.Bytes
+	return fmt.Sprintf("%02x%02x%02x%02x-%02x%02x-%02x%02x-%02x%02x-%02x%02x%02x%02x%02x%02x",
+		b[0], b[1], b[2], b[3],
+		b[4], b[5],
+		b[6], b[7],
+		b[8], b[9],
+		b[10], b[11], b[12], b[13], b[14], b[15])
+}

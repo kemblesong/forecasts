@@ -1,0 +1,59 @@
+package components
+
+// Card creates a card container.
+templ Card() {
+	<div class="card bg-base-100 shadow-sm">
+		{ children... }
+	</div>
+}
+
+// CardBody creates a card body section.
+templ CardBody() {
+	<div class="card-body">
+		{ children... }
+	</div>
+}
+
+// CardTitle creates a card title.
+templ CardTitle(text string) {
+	<h2 class="card-title">{ text }</h2>
+}
+
+// CardActions creates a card actions section.
+templ CardActions() {
+	<div class="card-actions">
+		{ children... }
+	</div>
+}
+
+// CardWithTitle creates a card with a title and body.
+templ CardWithTitle(title string) {
+	@Card() {
+		@CardBody() {
+			@CardTitle(title)
+			{ children... }
+		}
+	}
+}
+
+// CenteredCard creates a centered card for auth pages.
+// Includes full-screen centering with proper sizing.
+templ CenteredCard() {
+	<div class="min-h-screen flex items-center justify-center p-4">
+		<div class="card w-full max-w-md bg-base-100 shadow-sm">
+			<div class="card-body">
+				{ children... }
+			</div>
+		</div>
+	</div>
+}
+
+// SettingsCard creates a card for settings sections.
+templ SettingsCard(title string) {
+	<div class="card bg-base-100 shadow-sm">
+		<div class="card-body">
+			<h2 class="card-title">{ title }</h2>
+			{ children... }
+		</div>
+	</div>
+}

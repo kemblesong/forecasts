@@ -1,0 +1,29 @@
+package auth
+
+import "github.com/kemblesong/forecasts/templates/components"
+
+// LoginForm renders the login form.
+// errorMsg is displayed if non-empty.
+templ LoginForm(errorMsg string) {
+	<form
+		class="space-y-4"
+		hx-post="/partials/auth/login"
+		hx-target="#login-form-container"
+		hx-swap="outerHTML"
+	>
+		if errorMsg != "" {
+			@components.AlertError(errorMsg)
+		}
+		@components.FormField("Email", "email", "email", "you@company.com", "", true, nil)
+		@components.FormField("Password", "password", "password", "********", "", true, nil)
+		@components.ButtonSubmit("Sign In", "primary", "w-full", nil)
+	</form>
+}
+
+// LoginFormContainer wraps the login form with its container div.
+// Use this when returning the form as an HTMX response.
+templ LoginFormContainer(errorMsg string) {
+	<div id="login-form-container">
+		@LoginForm(errorMsg)
+	</div>
+}

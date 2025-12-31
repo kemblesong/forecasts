@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted
+Superseded by [ADR-008: Migrate from htmgo to templ](./008-migrate-htmgo-to-templ.md)
 
 ## Context
 

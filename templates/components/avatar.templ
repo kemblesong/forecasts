@@ -1,0 +1,17 @@
+package components
+
+// Avatar creates a placeholder avatar with initials.
+// Uses default size of w-10.
+templ Avatar(initials string) {
+	@AvatarWithSize(initials, "w-10")
+}
+
+// AvatarWithSize creates a placeholder avatar with initials and custom size.
+// Size should be a Tailwind width class (e.g., "w-8", "w-10", "w-12", "w-24").
+templ AvatarWithSize(initials string, size string) {
+	<div class="avatar avatar-placeholder">
+		<div class={ "bg-neutral text-neutral-content rounded-full " + size }>
+			<span>{ initials }</span>
+		</div>
+	</div>
+}

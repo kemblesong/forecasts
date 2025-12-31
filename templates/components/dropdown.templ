@@ -1,0 +1,39 @@
+package components
+
+// Dropdown creates a dropdown menu.
+templ Dropdown(trigger templ.Component) {
+	<div class="dropdown">
+		<div tabindex="0" role="button">
+			@trigger
+		</div>
+		<ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-1 w-52 p-2 shadow-sm">
+			{ children... }
+		</ul>
+	</div>
+}
+
+// DropdownEnd creates a right-aligned dropdown menu.
+templ DropdownEnd(trigger templ.Component) {
+	<div class="dropdown dropdown-end">
+		<div tabindex="0" role="button">
+			@trigger
+		</div>
+		<ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] mt-3 w-52 p-2 shadow-sm">
+			{ children... }
+		</ul>
+	</div>
+}
+
+// DropdownItem creates a dropdown menu item with a link.
+templ DropdownItem(href string, text string) {
+	<li>
+		<a href={ templ.SafeURL(href) }>{ text }</a>
+	</li>
+}
+
+// DropdownItemElement creates a dropdown menu item with custom content.
+templ DropdownItemElement() {
+	<li>
+		{ children... }
+	</li>
+}

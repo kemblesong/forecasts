@@ -1,0 +1,24 @@
+package settings
+
+import "github.com/kemblesong/forecasts/templates/components"
+
+// ProfileForm renders the profile update form.
+templ ProfileForm(currentName, message string, isSuccess bool) {
+	<form class="space-y-4" hx-post="/partials/settings/profile" hx-target="#profile-form-container" hx-swap="outerHTML">
+		if message != "" && isSuccess {
+			@components.AlertSuccess(message)
+		}
+		if message != "" && !isSuccess {
+			@components.AlertError(message)
+		}
+		@components.FormField("Display Name", "name", "text", "", currentName, true, nil)
+		@components.ButtonSubmit("Update Profile", "primary", "", nil)
+	</form>
+}
+
+// ProfileFormContainer wraps the form with the container div for HTMX swapping.
+templ ProfileFormContainer(currentName, message string, isSuccess bool) {
+	<div id="profile-form-container">
+		@ProfileForm(currentName, message, isSuccess)
+	</div>
+}

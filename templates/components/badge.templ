@@ -1,0 +1,52 @@
+package components
+
+// Badge creates a badge with the specified variant.
+// Valid variants: neutral, primary, secondary, accent, ghost, info, success, warning, error
+templ Badge(text string, variant string) {
+	<span class={ "badge badge-" + variant }>{ text }</span>
+}
+
+// BadgePrimary creates a primary badge.
+templ BadgePrimary(text string) {
+	@Badge(text, "primary")
+}
+
+// BadgeGhost creates a ghost badge.
+templ BadgeGhost(text string) {
+	@Badge(text, "ghost")
+}
+
+// BadgeNeutral creates a neutral badge.
+templ BadgeNeutral(text string) {
+	@Badge(text, "neutral")
+}
+
+// BadgeSecondary creates a secondary badge.
+templ BadgeSecondary(text string) {
+	@Badge(text, "secondary")
+}
+
+// BadgeAccent creates an accent badge.
+templ BadgeAccent(text string) {
+	@Badge(text, "accent")
+}
+
+// BadgeInfo creates an info badge.
+templ BadgeInfo(text string) {
+	@Badge(text, "info")
+}
+
+// BadgeSuccess creates a success badge.
+templ BadgeSuccess(text string) {
+	@Badge(text, "success")
+}
+
+// BadgeWarning creates a warning badge.
+templ BadgeWarning(text string) {
+	@Badge(text, "warning")
+}
+
+// BadgeError creates an error badge.
+templ BadgeError(text string) {
+	@Badge(text, "error")
+}

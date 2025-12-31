@@ -16,8 +16,8 @@ COPY . .
 # Install goose for migrations (static build for Alpine runtime)
 RUN CGO_ENABLED=0 go install github.com/pressly/goose/v3/cmd/goose@latest
 
-# Build CSS and application (static build for Alpine runtime)
-RUN make css-deps && CGO_ENABLED=0 make build
+# Generate templ code, build CSS, and compile application (static build for Alpine runtime)
+RUN CGO_ENABLED=0 make css-deps build
 
 # Runtime stage
 FROM alpine:3.19
@@ -31,7 +31,7 @@ RUN apk add --no-cache ca-certificates
 COPY --from=builder /go/bin/goose /usr/local/bin/goose
 
 # Copy application binary
-COPY --from=builder /app/dist/forecasts .
+COPY --from=builder /app/bin/server ./server
 
 # Copy assets and migrations
 COPY --from=builder /app/assets/dist ./assets/dist

@@ -1,0 +1,29 @@
+package auth
+
+import "github.com/kemblesong/forecasts/templates/components"
+
+// SignupForm renders the signup form.
+templ SignupForm(errorMsg string) {
+	<form
+		class="space-y-4"
+		hx-post="/partials/auth/signup"
+		hx-target="#signup-form-container"
+		hx-swap="outerHTML"
+	>
+		if errorMsg != "" {
+			@components.AlertError(errorMsg)
+		}
+		@components.FormField("Workspace Name", "workspace_name", "text", "Acme Corp", "", true, nil)
+		@components.FormField("Your Name", "name", "text", "John Doe", "", true, nil)
+		@components.FormField("Email", "email", "email", "you@company.com", "", true, nil)
+		@components.FormFieldWithMinLength("Password", "password", "password", "********", true, 8, nil)
+		@components.ButtonSubmit("Create Workspace", "primary", "w-full", nil)
+	</form>
+}
+
+// SignupFormContainer wraps the signup form with its container div.
+templ SignupFormContainer(errorMsg string) {
+	<div id="signup-form-container">
+		@SignupForm(errorMsg)
+	</div>
+}

@@ -7,15 +7,12 @@ import (
 	"strings"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/kemblesong/forecasts/__htmgo"
+	"github.com/go-chi/chi/v5/middleware"
 	"github.com/kemblesong/forecasts/internal/config"
 	"github.com/kemblesong/forecasts/internal/db"
 	"github.com/kemblesong/forecasts/internal/handler"
 	"github.com/kemblesong/forecasts/internal/repository"
 	"github.com/kemblesong/forecasts/internal/service"
-	"github.com/kemblesong/forecasts/pages/questions"
-	"github.com/maddalax/htmgo/framework/h"
-	htmgoservice "github.com/maddalax/htmgo/framework/service"
 )
 
 // fileServer serves static files from the given root directory at the given path.
@@ -47,6 +44,7 @@ func main() {
 	}
 	defer pool.Close()
 
+	// Initialize services
 	queries := repository.New(pool)
 	authService := service.NewAuthService(queries, cfg.SessionDuration)
 	workspaceService := service.NewWorkspaceService(pool, queries, authService)
@@ -59,51 +57,65 @@ func main() {
 		SessionDuration: cfg.SessionDuration,
 	}
 
-	locator := htmgoservice.NewLocator()
-
-	htmgoservice.Set(locator, htmgoservice.Singleton, func() *service.AuthService {
-		return authService
-	})
-	htmgoservice.Set(locator, htmgoservice.Singleton, func() *service.WorkspaceService {
-		return workspaceService
-	})
-	htmgoservice.Set(locator, htmgoservice.Singleton, func() *service.AppConfig {
-		return appConfig
-	})
-	htmgoservice.Set(locator, htmgoservice.Singleton, func() *service.QuestionService {
-		return questionService
-	})
-	htmgoservice.Set(locator, htmgoservice.Singleton, func() *service.TradeService {
-		return tradeService
-	})
-	htmgoservice.Set(locator, htmgoservice.Singleton, func() *repository.Queries {
-		return queries
-	})
-
+	// Initialize handlers
 	authHandler := handler.NewAuthHandler(authService, cfg.CookieName)
-	authMiddleware := handler.NewAuthMiddleware(authService, cfg.CookieName)
+	pageHandler := handler.NewPageHandler(authService, workspaceService, questionService, queries, appConfig)
+	authPartialHandler := handler.NewAuthPartialHandler(authService, workspaceService, appConfig)
+	tradePartialHandler := handler.NewTradePartialHandler(authService, tradeService, appConfig)
+	settingsPartialHandler := handler.NewSettingsPartialHandler(authService, workspaceService, appConfig)
+	questionPartialHandler := handler.NewQuestionPartialHandler(authService, questionService, appConfig)
 
-	h.Start(h.AppOpts{
-		ServiceLocator: locator,
-		LiveReload:     cfg.Env == "development",
-		Register: func(app *h.App) {
-			// Serve static files from assets/dist at /public
-			fileServer(app.Router, "/public", http.Dir("./assets/dist"))
+	// Create router
+	r := chi.NewRouter()
 
-			// Register htmgo pages and partials
-			__htmgo.Register(app.Router)
+	// Middleware
+	r.Use(middleware.Logger)
+	r.Use(middleware.Recoverer)
 
-			// Logout handler
-			app.Router.Post("/logout", authHandler.Logout)
+	// Serve static files
+	fileServer(r, "/public", http.Dir("./assets/dist"))
 
-			// Question detail page (dynamic route)
-			app.Router.Get("/questions/{id}", func(w http.ResponseWriter, r *http.Request) {
-				cc := r.Context().Value(h.RequestContextKey).(*h.RequestContext)
-				h.HtmlView(w, questions.View(cc))
-			})
+	// Auth pages
+	r.Get("/login", pageHandler.Login)
+	r.Get("/signup", pageHandler.Signup)
+	r.Get("/join", pageHandler.Join)
+	r.Post("/logout", authHandler.Logout)
 
-			// Protected routes can be added here with authMiddleware.RequireAuth
-			_ = authMiddleware // TODO: use for protected routes
-		},
-	})
+	// Dashboard
+	r.Get("/", pageHandler.Index)
+
+	// Settings pages
+	r.Get("/settings", pageHandler.Settings)
+	r.Get("/workspace/settings", pageHandler.WorkspaceSettings)
+
+	// Question pages
+	r.Get("/questions/new", pageHandler.NewQuestion)
+	r.Get("/questions/{id}", pageHandler.ViewQuestion)
+
+	// Auth partials
+	r.Post("/partials/auth/login", authPartialHandler.SubmitLogin)
+	r.Post("/partials/auth/signup", authPartialHandler.SubmitSignup)
+	r.Post("/partials/auth/join", authPartialHandler.SubmitJoin)
+
+	// Trade partials
+	r.Get("/partials/trades/buy-modal", tradePartialHandler.BuyModal)
+	r.Post("/partials/trades/preview", tradePartialHandler.TradePreview)
+	r.Post("/partials/trades/submit", tradePartialHandler.SubmitTrade)
+
+	// Settings partials
+	r.Post("/partials/settings/profile", settingsPartialHandler.SubmitProfile)
+	r.Post("/partials/settings/password", settingsPartialHandler.SubmitPassword)
+	r.Post("/partials/settings/workspace-name", settingsPartialHandler.SubmitWorkspaceName)
+	r.Post("/partials/settings/regenerate-invite", settingsPartialHandler.SubmitRegenerateInviteCode)
+	r.Post("/partials/settings/remove-member", settingsPartialHandler.SubmitRemoveMember)
+
+	// Question partials
+	r.Post("/partials/questions/create", questionPartialHandler.SubmitCreateQuestion)
+
+	// Start server
+	addr := ":" + cfg.Port
+	log.Printf("Server starting on %s", addr)
+	if err := http.ListenAndServe(addr, r); err != nil {
+		log.Fatalf("Server failed: %v", err)
+	}
 }

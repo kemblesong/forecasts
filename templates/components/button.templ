@@ -1,0 +1,69 @@
+package components
+
+// Button creates a button with the specified text, variant, and additional class.
+// Variant should be one of: primary, secondary, accent, ghost, link, info, success, warning, error, neutral, outline
+// For HTMX attributes, pass them via the attrs parameter.
+templ Button(text string, variant string, class string, attrs templ.Attributes) {
+	<button type="button" class={ buttonClass(variant, class) } { attrs... }>
+		{ text }
+	</button>
+}
+
+// ButtonSubmit creates a submit button.
+templ ButtonSubmit(text string, variant string, class string, attrs templ.Attributes) {
+	<button type="submit" class={ buttonClass(variant, class) } { attrs... }>
+		{ text }
+	</button>
+}
+
+// ButtonPrimary creates a primary button.
+templ ButtonPrimary(text string, class string, attrs templ.Attributes) {
+	@Button(text, "primary", class, attrs)
+}
+
+// ButtonSecondary creates a secondary button.
+templ ButtonSecondary(text string, class string, attrs templ.Attributes) {
+	@Button(text, "secondary", class, attrs)
+}
+
+// ButtonGhost creates a ghost button.
+templ ButtonGhost(text string, class string, attrs templ.Attributes) {
+	@Button(text, "ghost", class, attrs)
+}
+
+// ButtonOutline creates an outline button.
+templ ButtonOutline(text string, class string, attrs templ.Attributes) {
+	@Button(text, "outline", class, attrs)
+}
+
+// ButtonError creates an error button.
+templ ButtonError(text string, class string, attrs templ.Attributes) {
+	@Button(text, "error", class, attrs)
+}
+
+// ButtonSuccess creates a success button.
+templ ButtonSuccess(text string, class string, attrs templ.Attributes) {
+	@Button(text, "success", class, attrs)
+}
+
+// ButtonWarning creates a warning button.
+templ ButtonWarning(text string, class string, attrs templ.Attributes) {
+	@Button(text, "warning", class, attrs)
+}
+
+// ButtonNeutral creates a neutral button.
+templ ButtonNeutral(text string, class string, attrs templ.Attributes) {
+	@Button(text, "neutral", class, attrs)
+}
+
+// buttonClass builds the class string for a button.
+func buttonClass(variant string, additionalClass string) string {
+	class := "btn"
+	if variant != "" {
+		class += " btn-" + variant
+	}
+	if additionalClass != "" {
+		class += " " + additionalClass
+	}
+	return class
+}

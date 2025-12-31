@@ -13,6 +13,7 @@ type Config struct {
 	CookieName      string
 	CookieSecure    bool
 	Env             string
+	Port            string
 }
 
 func Load() (*Config, error) {
@@ -26,6 +27,7 @@ func Load() (*Config, error) {
 		CookieName:      "session_token",
 		CookieSecure:    env == "production",
 		Env:             env,
+		Port:            getEnv("PORT", "8080"),
 	}, nil
 }
 

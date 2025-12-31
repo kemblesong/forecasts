@@ -1,0 +1,123 @@
+package settings
+
+import (
+	"strings"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/kemblesong/forecasts/internal/repository"
+	"github.com/kemblesong/forecasts/templates/components"
+)
+
+// uuidToString converts a pgtype.UUID to a string.
+func uuidToString(id pgtype.UUID) string {
+	return uuid.UUID(id.Bytes).String()
+}
+
+// getInitials extracts initials from a name.
+func getInitials(name string) string {
+	parts := strings.Fields(name)
+	if len(parts) == 0 {
+		return "?"
+	}
+	if len(parts) == 1 {
+		if len(parts[0]) > 0 {
+			return strings.ToUpper(string(parts[0][0]))
+		}
+		return "?"
+	}
+	return strings.ToUpper(string(parts[0][0])) + strings.ToUpper(string(parts[len(parts)-1][0]))
+}
+
+// MembersSection renders the members list section.
+templ MembersSection(users []repository.User, currentUserID pgtype.UUID) {
+	@MembersSectionWithMessage(users, currentUserID, "", false)
+}
+
+// MembersSectionWithMessage renders the members list section with an optional message.
+templ MembersSectionWithMessage(users []repository.User, currentUserID pgtype.UUID, message string, isSuccess bool) {
+	<div class="space-y-4">
+		if message != "" && isSuccess {
+			@components.AlertSuccess(message)
+		}
+		if message != "" && !isSuccess {
+			@components.AlertError(message)
+		}
+		<p class="text-sm text-base-content/70">
+			Manage workspace members. Removing a member will delete their positions and trades.
+		</p>
+		<div class="divide-y divide-base-200">
+			for _, user := range users {
+				@MemberRow(user, user.ID == currentUserID)
+			}
+		</div>
+		// Modals for non-current users
+		for _, user := range users {
+			if user.ID != currentUserID {
+				@RemoveUserModal(user)
+			}
+		}
+	</div>
+}
+
+// MemberRow renders a single member row.
+templ MemberRow(user repository.User, isCurrentUser bool) {
+	<div class="flex items-center justify-between py-3">
+		<div class="flex items-center gap-3">
+			@components.Avatar(getInitials(user.Name))
+			<div>
+				<div class="font-medium">{ user.Name }</div>
+				<div class="text-sm text-base-content/70">{ user.Email }</div>
+			</div>
+		</div>
+		<div class="flex items-center gap-2">
+			if user.Role == "owner" {
+				@components.BadgePrimary("Owner")
+			}
+			if user.Role == "member" {
+				@components.BadgeGhost("Member")
+			}
+			if !isCurrentUser {
+				@components.ButtonGhost("Remove", "btn-sm text-error", templ.Attributes{
+					"onclick": "document.getElementById('remove-modal-" + uuidToString(user.ID) + "').showModal()",
+				})
+			}
+		</div>
+	</div>
+}
+
+// RemoveUserModal renders the modal for removing a user.
+templ RemoveUserModal(user repository.User) {
+	@components.Modal("remove-modal-" + uuidToString(user.ID)) {
+		@components.ModalBox() {
+			@components.ModalTitle("Remove " + user.Name + "?")
+			<p class="py-4">
+				{ "Are you sure you want to remove " + user.Name + " from this workspace? Their positions and trades will be deleted, and any questions they created will be reassigned to you." }
+			</p>
+			@components.ModalAction() {
+				@components.ModalCancelButton("Cancel")
+				<form hx-post="/partials/settings/remove-member" hx-target="#members-container" hx-swap="outerHTML">
+					<input type="hidden" name="user_id" value={ uuidToString(user.ID) }/>
+					@components.ButtonSubmit("Remove", "error", "", templ.Attributes{
+						"onclick": "document.getElementById('remove-modal-" + uuidToString(user.ID) + "').close()",
+					})
+				</form>
+			}
+		}
+		@components.ModalBackdrop()
+	}
+}
+
+// MembersContainer wraps the members section with the container div for HTMX swapping.
+templ MembersContainer(users []repository.User, currentUserID pgtype.UUID) {
+	<div id="members-container">
+		@MembersSection(users, currentUserID)
+	</div>
+}
+
+// MembersContainerWithMessage wraps the members section with a message.
+templ MembersContainerWithMessage(users []repository.User, currentUserID pgtype.UUID, message string, isSuccess bool) {
+	<div id="members-container">
+		@MembersSectionWithMessage(users, currentUserID, message, isSuccess)
+	</div>
+}

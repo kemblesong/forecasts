@@ -1,0 +1,63 @@
+package settings
+
+import "github.com/kemblesong/forecasts/templates/components"
+
+// WorkspaceNameForm renders the workspace name update form.
+templ WorkspaceNameForm(currentName, message string, isSuccess bool) {
+	<form class="space-y-4" hx-post="/partials/settings/workspace-name" hx-target="#workspace-name-form-container" hx-swap="outerHTML">
+		if message != "" && isSuccess {
+			@components.AlertSuccess(message)
+		}
+		if message != "" && !isSuccess {
+			@components.AlertError(message)
+		}
+		@components.FormField("Workspace Name", "workspace_name", "text", "", currentName, true, nil)
+		@components.ButtonSubmit("Update Name", "primary", "", nil)
+	</form>
+}
+
+// WorkspaceNameFormContainer wraps the form with the container div for HTMX swapping.
+templ WorkspaceNameFormContainer(currentName, message string, isSuccess bool) {
+	<div id="workspace-name-form-container">
+		@WorkspaceNameForm(currentName, message, isSuccess)
+	</div>
+}
+
+// InviteLinkSection renders the invite link section.
+templ InviteLinkSection(inviteLink string) {
+	<div class="space-y-4">
+		<p class="text-sm text-base-content/70">
+			Share this link with team members to invite them to your workspace.
+		</p>
+		<div class="flex gap-2">
+			<input
+				type="text"
+				value={ inviteLink }
+				class="input w-full font-mono text-sm"
+				readonly
+				id="invite-link-input"
+			/>
+			@components.ButtonOutline("Copy", "", templ.Attributes{
+				"id":      "copy-btn",
+				"onclick": "navigator.clipboard.writeText(document.getElementById('invite-link-input').value); this.textContent = 'Copied!'; setTimeout(() => this.textContent = 'Copy', 2000)",
+			})
+		</div>
+		<div class="divider"></div>
+		<div class="flex items-center justify-between">
+			<div>
+				<p class="font-medium">Regenerate Invite Code</p>
+				<p class="text-sm text-base-content/70">This will invalidate the current invite link.</p>
+			</div>
+			<form hx-post="/partials/settings/regenerate-invite" hx-target="#invite-link-container" hx-swap="outerHTML">
+				@components.ButtonSubmit("Regenerate", "warning", "", nil)
+			</form>
+		</div>
+	</div>
+}
+
+// InviteLinkContainer wraps the invite link section with the container div for HTMX swapping.
+templ InviteLinkContainer(inviteLink string) {
+	<div id="invite-link-container">
+		@InviteLinkSection(inviteLink)
+	</div>
+}

@@ -60,9 +60,11 @@ Run `make help` to see all available commands:
 | Command | Description |
 |---------|-------------|
 | `make setup` | Complete dev setup (db + migrations + codegen + css) |
-| `make run` | Run development server with hot reload |
+| `make run` | Run the server |
+| `make dev` | Run development server with templ hot reload |
 | `make test` | Run tests |
 | `make build` | Build for production |
+| `make templ-generate` | Generate Go code from .templ files |
 | `make db-up` | Start PostgreSQL container |
 | `make db-down` | Stop PostgreSQL container |
 | `make db-shell` | Open psql shell |
@@ -90,8 +92,9 @@ The CSS dependencies are not checked into git. Run `make css-deps` to download t
 
 ## Tech Stack
 
-- **Backend:** Go + htmgo + Chi
-- **Frontend:** HTMX + Tailwind CSS
+- **Backend:** Go + Chi router
+- **Templating:** templ (type-safe Go HTML)
+- **Frontend:** HTMX + Tailwind CSS v4 + DaisyUI v5
 - **Database:** PostgreSQL (pgx driver)
 - **Migrations:** Goose
 - **Query Generation:** sqlc

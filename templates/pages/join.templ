@@ -1,0 +1,25 @@
+package pages
+
+import (
+	"github.com/kemblesong/forecasts/templates/layouts"
+	"github.com/kemblesong/forecasts/templates/partials/auth"
+)
+
+// Join renders the join workspace page.
+templ Join(inviteCode string) {
+	@layouts.RootPage() {
+		@layouts.CenteredCard() {
+			<h1 class="card-title text-2xl font-bold mb-2">Join a Workspace</h1>
+			<p class="text-base-content/70 mb-6">Enter your invite code to join an existing prediction market</p>
+			<div id="join-form-container">
+				@auth.JoinForm(inviteCode, "")
+			</div>
+			<div class="divider">OR</div>
+			<div class="text-center space-y-2">
+				<a href="/signup" class="link link-primary">Create your own workspace</a>
+				<br/>
+				<a href="/login" class="link link-secondary">Already have an account? Sign in</a>
+			</div>
+		}
+	}
+}

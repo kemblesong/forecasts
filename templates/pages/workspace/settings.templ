@@ -1,0 +1,39 @@
+package workspace
+
+import (
+	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/kemblesong/forecasts/internal/repository"
+	"github.com/kemblesong/forecasts/templates/components"
+	"github.com/kemblesong/forecasts/templates/layouts"
+	"github.com/kemblesong/forecasts/templates/partials/settings"
+)
+
+// Settings renders the workspace settings page.
+templ Settings(user *repository.User, workspace *repository.Workspace, users []repository.User, inviteLink string, currentUserID pgtype.UUID) {
+	@layouts.RootPage() {
+		@layouts.PageWithNavbar(user) {
+			<div class="container mx-auto p-4 max-w-2xl">
+				<h1 class="text-3xl font-bold mb-6">Workspace Settings</h1>
+				<div class="mb-6">
+					@components.SettingsCard("Workspace Name") {
+						<div id="workspace-name-form-container">
+							@settings.WorkspaceNameForm(workspace.Name, "", false)
+						</div>
+					}
+				</div>
+				<div class="mb-6">
+					@components.SettingsCard("Invite Link") {
+						<div id="invite-link-container">
+							@settings.InviteLinkSection(inviteLink)
+						</div>
+					}
+				</div>
+				@components.SettingsCard("Members") {
+					<div id="members-container">
+						@settings.MembersSection(users, currentUserID)
+					</div>
+				}
+			</div>
+		}
+	}
+}

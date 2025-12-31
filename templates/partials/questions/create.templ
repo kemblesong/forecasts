@@ -1,0 +1,33 @@
+package questions
+
+import "github.com/kemblesong/forecasts/templates/components"
+
+// CreateQuestionForm renders the question creation form.
+// Pass existing values to preserve form state on error.
+templ CreateQuestionForm(title, description, deadline, errorMsg string) {
+	<form
+		class="space-y-4"
+		hx-post="/partials/questions/create"
+		hx-target="#create-question-form-container"
+		hx-swap="outerHTML"
+	>
+		if errorMsg != "" {
+			@components.AlertError(errorMsg)
+		}
+		@components.FormField("Question Title", "title", "text", "Will we ship Feature X by March 1?", title, true, nil)
+		@components.TextAreaField("Description", "description", "Include resolution criteria - how will we determine YES or NO?", description, true, nil)
+		@components.FormField("Resolution Deadline", "resolution_deadline", "datetime-local", "", deadline, true, nil)
+		<div class="flex gap-2 pt-4">
+			<a href="/" class="btn btn-ghost">Cancel</a>
+			@components.ButtonSubmit("Create Question", "primary", "", nil)
+		</div>
+	</form>
+}
+
+// CreateQuestionFormContainer wraps the form with its container div.
+// Use this when returning the form as an HTMX response.
+templ CreateQuestionFormContainer(title, description, deadline, errorMsg string) {
+	<div id="create-question-form-container">
+		@CreateQuestionForm(title, description, deadline, errorMsg)
+	</div>
+}

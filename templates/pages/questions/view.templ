@@ -1,0 +1,224 @@
+package questions
+
+import (
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/jackc/pgx/v5/pgtype"
+	"github.com/kemblesong/forecasts/internal/repository"
+	"github.com/kemblesong/forecasts/templates/components"
+	"github.com/kemblesong/forecasts/templates/layouts"
+)
+
+// ViewData contains all data needed to render the question view page.
+type ViewData struct {
+	User        *repository.User
+	Question    *repository.Question
+	QuestionID  string
+	YesPct      int
+	NoPct       int
+	HasPosition bool
+	Position    repository.Position
+	Volume      float64
+	Trades      []repository.Trade
+}
+
+// View renders the question detail page with trading interface.
+templ View(data ViewData) {
+	@layouts.RootPage() {
+		@layouts.PageWithNavbar(data.User) {
+			<div class="container mx-auto p-4 max-w-4xl">
+				// Back link
+				<a href="/" class="btn btn-ghost btn-sm mb-4">
+					{ "< Back to Dashboard" }
+				</a>
+				// Question card
+				<div class="card bg-base-100 shadow-lg">
+					<div class="card-body">
+						// Header with title and status
+						<div class="flex justify-between items-start gap-4 mb-4">
+							<h1 class="text-2xl font-bold flex-1">{ data.Question.Title }</h1>
+							@statusBadge(data.Question.Status, data.Question.ResolvedOutcome)
+						</div>
+						// Description
+						if data.Question.Description.Valid && data.Question.Description.String != "" {
+							<p class="text-base-content/70 mb-6">{ data.Question.Description.String }</p>
+						}
+						// Large probability display
+						<div class="mb-6">
+							@components.ProbabilityBar(data.YesPct)
+							<div class="flex justify-between mt-3 text-lg font-bold">
+								<span class="text-success">{ fmt.Sprintf("YES %d%%", data.YesPct) }</span>
+								<span class="text-error">{ fmt.Sprintf("NO %d%%", data.NoPct) }</span>
+							</div>
+						</div>
+						// Trading buttons (only if open)
+						if data.Question.Status == "open" {
+							@tradingSection(data.QuestionID)
+						}
+						// User's position (if any)
+						if data.HasPosition {
+							@positionCard(data.Position)
+						}
+						// Trade timeline
+						@tradeTimeline(data.Trades)
+						// Metadata
+						<div class="divider"></div>
+						<div class="flex flex-wrap gap-4 text-sm text-base-content/60">
+							<span>{ fmt.Sprintf("Volume: %.0f credits", data.Volume) }</span>
+							if data.Question.ResolutionDeadline.Valid {
+								<span>{ fmt.Sprintf("Deadline: %s", data.Question.ResolutionDeadline.Time.Format("Jan 2, 2006 3:04 PM")) }</span>
+							}
+						</div>
+					</div>
+				</div>
+				// Modal container for HTMX
+				<div id="buy-modal-container"></div>
+			</div>
+		}
+	}
+}
+
+// ViewNotFound renders the question not found error page.
+templ ViewNotFound(user *repository.User) {
+	@layouts.RootPage() {
+		@layouts.PageWithNavbar(user) {
+			<div class="container mx-auto p-4">
+				@components.AlertError("Question not found")
+				<a href="/" class="btn btn-ghost mt-4">Back to Dashboard</a>
+			</div>
+		}
+	}
+}
+
+templ statusBadge(status string, resolvedOutcome pgtype.Text) {
+	switch status {
+		case "open":
+			@components.BadgeSuccess("Open")
+		case "closed":
+			@components.BadgeWarning("Closed")
+		case "resolved":
+			if resolvedOutcome.Valid && resolvedOutcome.String == "yes" {
+				@components.BadgeInfo("Resolved YES")
+			} else {
+				@components.BadgeError("Resolved NO")
+			}
+		default:
+			@components.BadgeNeutral(status)
+	}
+}
+
+templ tradingSection(questionID string) {
+	<div class="flex gap-4 mb-6">
+		@components.ButtonSuccess("Buy YES", "flex-1 btn-lg", templ.Attributes{
+			"hx-get":    fmt.Sprintf("/partials/trades/buy-modal?question_id=%s&side=yes", questionID),
+			"hx-target": "#buy-modal-container",
+			"hx-swap":   "innerHTML",
+		})
+		@components.ButtonError("Buy NO", "flex-1 btn-lg", templ.Attributes{
+			"hx-get":    fmt.Sprintf("/partials/trades/buy-modal?question_id=%s&side=no", questionID),
+			"hx-target": "#buy-modal-container",
+			"hx-swap":   "innerHTML",
+		})
+	</div>
+}
+
+templ positionCard(position repository.Position) {
+	<div class="bg-base-200 rounded-lg p-4 mb-6">
+		<h3 class="font-semibold mb-2">Your Position</h3>
+		<div class="flex gap-6 text-sm">
+			if numericToFloat64(position.YesShares) > 0 {
+				<span class="text-success">{ fmt.Sprintf("%.1f YES shares", numericToFloat64(position.YesShares)) }</span>
+			}
+			if numericToFloat64(position.NoShares) > 0 {
+				<span class="text-error">{ fmt.Sprintf("%.1f NO shares", numericToFloat64(position.NoShares)) }</span>
+			}
+			<span class="text-base-content/60">{ fmt.Sprintf("Total invested: %.0f credits", numericToFloat64(position.TotalCost)) }</span>
+		</div>
+	</div>
+}
+
+templ tradeTimeline(trades []repository.Trade) {
+	if len(trades) > 0 {
+		<div class="bg-base-200 rounded-lg p-4 mb-6">
+			<h3 class="font-semibold mb-3">Trade Activity</h3>
+			<div>
+				for _, trade := range limitTrades(trades, 20) {
+					@tradeItem(trade)
+				}
+			</div>
+		</div>
+	}
+}
+
+templ tradeItem(trade repository.Trade) {
+	<div class="flex items-start justify-between py-3 border-b border-base-300 last:border-b-0">
+		<div class="flex-1">
+			<div class="flex items-center gap-2">
+				<span class={ "font-semibold", templ.KV("text-success", strings.ToLower(trade.Side) == "yes"), templ.KV("text-error", strings.ToLower(trade.Side) == "no") }>
+					{ strings.ToUpper(trade.Side) }
+				</span>
+				<span class="text-sm">
+					{ fmt.Sprintf("%.1f shares for %.0f credits", numericToFloat64(trade.Shares), numericToFloat64(trade.Cost)) }
+				</span>
+			</div>
+			<div class="text-xs text-base-content/60 mt-1">
+				{ fmt.Sprintf("%.0f%% -> %.0f%%", numericToFloat64(trade.PriceBefore)*100, numericToFloat64(trade.PriceAfter)*100) }
+			</div>
+		</div>
+		<span class="text-xs text-base-content/50">
+			{ timeAgo(trade.CreatedAt.Time) }
+		</span>
+	</div>
+}
+
+// Helper functions
+
+func numericToFloat64(n pgtype.Numeric) float64 {
+	if !n.Valid {
+		return 0
+	}
+	f, err := n.Float64Value()
+	if err != nil {
+		return 0
+	}
+	return f.Float64
+}
+
+func timeAgo(t time.Time) string {
+	now := time.Now()
+	diff := now.Sub(t)
+
+	switch {
+	case diff < time.Minute:
+		return "just now"
+	case diff < time.Hour:
+		mins := int(diff.Minutes())
+		if mins == 1 {
+			return "1 minute ago"
+		}
+		return fmt.Sprintf("%d minutes ago", mins)
+	case diff < 24*time.Hour:
+		hours := int(diff.Hours())
+		if hours == 1 {
+			return "1 hour ago"
+		}
+		return fmt.Sprintf("%d hours ago", hours)
+	case diff < 7*24*time.Hour:
+		days := int(diff.Hours() / 24)
+		if days == 1 {
+			return "1 day ago"
+		}
+		return fmt.Sprintf("%d days ago", days)
+	default:
+		return t.Format("Jan 2")
+	}
+}
+
+func limitTrades(trades []repository.Trade, limit int) []repository.Trade {
+	if len(trades) > limit {
+		return trades[:limit]
+	}
+	return trades
+}

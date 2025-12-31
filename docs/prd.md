@@ -274,25 +274,27 @@ When a question resolves:
 ### Backend
 
 - **Language:** Go 1.22+
-- **Router:** Chi (htmgo uses Chi internally)
+- **Router:** Chi
 - **Auth:** Session-based with secure cookies (bcrypt for password hashing)
 
 ### Frontend
 
-- **Framework:** htmgo (htmgo.dev) — pure Go + HTMX, compiles to single binary
-- **Styling:** Tailwind CSS (built-in support via htmgo)
-- **Key benefits:** Type-safe HTML in Go, automatic route registration, live reload, no JavaScript required
+- **Templating:** templ (templ.guide) — type-safe Go HTML templating
+- **Interactivity:** HTMX for dynamic updates without JavaScript
+- **Styling:** Tailwind CSS v4 + DaisyUI v5
+- **Key benefits:** Type-safe HTML compiled to Go, explicit routing, standard Go patterns
 
 ### Database
 
 - **Database:** PostgreSQL
 - **Driver:** pgx (faster and more ergonomic than database/sql)
-- **Migrations:** Goose or golang-migrate
+- **Migrations:** Goose
+- **Query generation:** sqlc
 
 ### Infrastructure
 
-- **Hosting:** Fly.io, Railway, or VPS
-- **Database hosting:** Fly Postgres, Railway Postgres, or Neon
+- **Hosting:** Railway
+- **Database hosting:** Railway Postgres
 
 ---
 

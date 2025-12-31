@@ -1,0 +1,29 @@
+package auth
+
+import "github.com/kemblesong/forecasts/templates/components"
+
+// JoinForm renders the join workspace form.
+templ JoinForm(inviteCode string, errorMsg string) {
+	<form
+		class="space-y-4"
+		hx-post="/partials/auth/join"
+		hx-target="#join-form-container"
+		hx-swap="outerHTML"
+	>
+		if errorMsg != "" {
+			@components.AlertError(errorMsg)
+		}
+		@components.FormField("Invite Code", "invite_code", "text", "ABC12345", inviteCode, true, templ.Attributes{"class": "input w-full font-mono uppercase"})
+		@components.FormField("Your Name", "name", "text", "John Doe", "", true, nil)
+		@components.FormField("Email", "email", "email", "you@company.com", "", true, nil)
+		@components.FormFieldWithMinLength("Password", "password", "password", "********", true, 8, nil)
+		@components.ButtonSubmit("Join Workspace", "primary", "w-full", nil)
+	</form>
+}
+
+// JoinFormContainer wraps the join form with its container div.
+templ JoinFormContainer(inviteCode string, errorMsg string) {
+	<div id="join-form-container">
+		@JoinForm(inviteCode, errorMsg)
+	</div>
+}
