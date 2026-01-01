@@ -75,6 +75,11 @@ func main() {
 	// Serve static files
 	fileServer(r, "/public", http.Dir("./assets/dist"))
 
+	// Serve favicon.ico at root for legacy browsers
+	r.Get("/favicon.ico", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "./assets/dist/favicon.ico")
+	})
+
 	// Auth pages
 	r.Get("/login", pageHandler.Login)
 	r.Get("/signup", pageHandler.Signup)

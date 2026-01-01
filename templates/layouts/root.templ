@@ -15,6 +15,10 @@ templ RootPage() {
 			<meta charset="utf-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
 			<title>Forecasts - Internal Prediction Market</title>
+			<link rel="icon" type="image/x-icon" href="/public/favicon.ico"/>
+			<link rel="icon" type="image/png" sizes="32x32" href="/public/favicon-32x32.png"/>
+			<link rel="icon" type="image/png" sizes="16x16" href="/public/favicon-16x16.png"/>
+			<link rel="apple-touch-icon" sizes="180x180" href="/public/apple-touch-icon.png"/>
 			<link href="/public/main.css" rel="stylesheet"/>
 			<script src="/public/htmgo.js"></script>
 			<script>
@@ -54,7 +58,20 @@ templ PageWithNavbar(user *repository.User) {
 templ Navbar(user *repository.User) {
 	<div class="navbar bg-base-100 shadow-sm">
 		<div class="flex-1 flex items-center gap-4">
-			<a href="/" class="btn btn-ghost text-xl italic">Forecasts</a>
+			<a href="/" class="btn btn-ghost text-xl italic gap-2">
+				<svg class="w-6 h-6 crystal-ball-glow" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+					<circle cx="12" cy="12" r="9" fill="url(#crystalGradient)" stroke="#9333ea" stroke-width="1"/>
+					<ellipse cx="9" cy="9" rx="2" ry="1.5" fill="rgba(255,255,255,0.4)"/>
+					<defs>
+						<radialGradient id="crystalGradient" cx="40%" cy="40%" r="60%">
+							<stop offset="0%" stop-color="#c4b5fd"/>
+							<stop offset="50%" stop-color="#a78bfa"/>
+							<stop offset="100%" stop-color="#7c3aed"/>
+						</radialGradient>
+					</defs>
+				</svg>
+				Forecasts
+			</a>
 			<a href="/questions/new" class="btn btn-primary btn-sm">New Question</a>
 			<a href="/leaderboard" class="btn btn-ghost btn-sm">Leaderboard</a>
 		</div>

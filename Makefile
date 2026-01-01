@@ -15,7 +15,7 @@ TEMPL = go run github.com/a-h/templ/cmd/templ
 TAILWIND_VERSION = 4.1.8
 DAISYUI_VERSION = 5.0.38
 
-.PHONY: help db-up db-down db-logs db-shell db-reset db-seed db-reset-seed migrate-up migrate-down migrate-down-all migrate-status migrate-create generate templ-generate setup test build run dev clean css css-watch css-deps
+.PHONY: help db-up db-down db-logs db-shell db-reset db-seed db-reset-seed migrate-up migrate-down migrate-down-all migrate-status migrate-create generate templ-generate setup test build run dev clean assets css css-watch css-deps
 
 help: ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/^[^:]*://' | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -101,11 +101,16 @@ css-deps: ## Download Tailwind CSS and DaisyUI
 	@curl -sL -o assets/css/daisyui-theme.mjs https://github.com/saadeghi/daisyui/releases/download/v$(DAISYUI_VERSION)/daisyui-theme.mjs
 	@echo "CSS dependencies installed!"
 
+# Static assets
+assets: ## Copy static assets to dist
+	@mkdir -p assets/dist
+	@cp assets/*.ico assets/*.png assets/dist/ 2>/dev/null || true
+
 # CSS (standalone tailwindcss with daisyui)
-css: ## Build CSS once
+css: assets ## Build CSS once
 	./tailwindcss -i assets/css/input.css -o assets/dist/main.css --minify
 
-css-watch: ## Watch and rebuild CSS on changes
+css-watch: assets ## Watch and rebuild CSS on changes
 	./tailwindcss -i assets/css/input.css -o assets/dist/main.css --watch
 
 # Development

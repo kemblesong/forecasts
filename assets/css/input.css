@@ -17,9 +17,9 @@
     name: "fantasy";
     default: true;
     color-scheme: "light";
-    --color-base-100: oklch(99% 0 0);
-    --color-base-200: oklch(97% 0 0);
-    --color-base-300: oklch(95% 0 0);
+    --color-base-100: oklch(100% 0 0);
+    --color-base-200: oklch(98% 0 0);
+    --color-base-300: oklch(96% 0 0);
     --color-base-content: oklch(27.807% 0.029 256.847);
     --color-primary: oklch(37.45% 0.189 325.02);
     --color-primary-content: oklch(87.49% 0.037 325.02);
@@ -80,4 +80,19 @@
     --border: 1px;
     --depth: 1;
     --noise: 0;
+}
+
+/* Crystal ball logo glow animation */
+.crystal-ball-glow {
+    filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.6));
+    animation: crystal-pulse 3s ease-in-out infinite;
+}
+
+@keyframes crystal-pulse {
+    0%, 100% {
+        filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.5));
+    }
+    50% {
+        filter: drop-shadow(0 0 8px rgba(168, 85, 247, 0.8));
+    }
 }
