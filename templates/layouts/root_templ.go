@@ -117,14 +117,14 @@ func Navbar(user *repository.User) templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<div class=\"navbar bg-base-100 shadow-sm\"><div class=\"flex-1 flex items-center gap-4\"><a href=\"/\" class=\"btn btn-ghost text-xl italic gap-2\"><svg class=\"w-6 h-6 crystal-ball-glow\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"url(#crystalGradient)\" stroke=\"#9333ea\" stroke-width=\"1\"></circle> <ellipse cx=\"9\" cy=\"9\" rx=\"2\" ry=\"1.5\" fill=\"rgba(255,255,255,0.4)\"></ellipse> <defs><radialGradient id=\"crystalGradient\" cx=\"40%\" cy=\"40%\" r=\"60%\"><stop offset=\"0%\" stop-color=\"#c4b5fd\"></stop> <stop offset=\"50%\" stop-color=\"#a78bfa\"></stop> <stop offset=\"100%\" stop-color=\"#7c3aed\"></stop></radialGradient></defs></svg> Forecasts</a> <a href=\"/questions/new\" class=\"btn btn-primary btn-sm\">New Question</a> <a href=\"/leaderboard\" class=\"btn btn-ghost btn-sm\">Leaderboard</a></div><div class=\"flex-none gap-2\"><div class=\"dropdown dropdown-end\"><div tabindex=\"0\" role=\"button\" class=\"btn btn-ghost\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<div class=\"navbar bg-base-100 shadow-sm\"><div class=\"flex-1 flex items-center gap-4\"><a href=\"/\" class=\"btn btn-ghost text-xl italic gap-2\"><svg class=\"w-6 h-6 crystal-ball-glow\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"url(#crystalGradient)\" stroke=\"#9333ea\" stroke-width=\"1\"></circle> <ellipse cx=\"9\" cy=\"9\" rx=\"2\" ry=\"1.5\" fill=\"rgba(255,255,255,0.4)\"></ellipse> <defs><radialGradient id=\"crystalGradient\" cx=\"40%\" cy=\"40%\" r=\"60%\"><stop offset=\"0%\" stop-color=\"#c4b5fd\"></stop> <stop offset=\"50%\" stop-color=\"#a78bfa\"></stop> <stop offset=\"100%\" stop-color=\"#7c3aed\"></stop></radialGradient></defs></svg> Forecasts</a> <a href=\"/questions/new\" class=\"btn btn-primary btn-sm\">New Question</a> <a href=\"/my-questions\" class=\"btn btn-ghost btn-sm\">My Questions</a> <a href=\"/leaderboard\" class=\"btn btn-ghost btn-sm\">Leaderboard</a></div><div class=\"flex-none gap-2\"><div class=\"dropdown dropdown-end\"><div tabindex=\"0\" role=\"button\" class=\"btn btn-ghost\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var4 string
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(user.Name)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layouts/root.templ`, Line: 64, Col: 16}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layouts/root.templ`, Line: 65, Col: 16}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 		if templ_7745c5c3_Err != nil {

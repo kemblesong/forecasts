@@ -132,12 +132,12 @@ templ statusBadge(status string, resolvedOutcome string) {
 		case "open":
 			@BadgeInfo("Open")
 		case "closed":
-			@BadgeSecondary("Closed")
+			@BadgeNeutral("Closed")
 		case "resolved":
 			if resolvedOutcome == "yes" {
 				@BadgeSuccess("YES")
 			} else {
-				@BadgeError("NO")
+				@BadgeSecondary("NO")
 			}
 		default:
 			@BadgeNeutral(status)

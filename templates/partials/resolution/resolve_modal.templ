@@ -1,0 +1,69 @@
+package resolution
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/kemblesong/forecasts/templates/components"
+)
+
+// ResolveModalData contains data for the resolve modal.
+type ResolveModalData struct {
+	QuestionID    string
+	Outcome       string
+	QuestionTitle string
+}
+
+// ResolveModal renders the resolution confirmation modal.
+templ ResolveModal(data ResolveModalData) {
+	<div hx-on::load="document.getElementById('resolve-modal').showModal()">
+		@components.Modal("resolve-modal") {
+			@components.ModalBox() {
+				@components.ModalTitle(fmt.Sprintf("Resolve as %s", strings.ToUpper(data.Outcome)))
+				<div class="py-4">
+					<p class="mb-2">Are you sure you want to resolve this question?</p>
+					<p class="font-semibold">{ data.QuestionTitle }</p>
+					<p class="text-sm text-base-content/70 mt-4">
+						{ fmt.Sprintf("This action will pay out 1 credit per winning share to all holders of %s shares.", strings.ToUpper(data.Outcome)) }
+					</p>
+				</div>
+				<form hx-post="/partials/resolution/submit" hx-target="#resolve-modal-container" hx-swap="innerHTML">
+					<input type="hidden" name="question_id" value={ data.QuestionID }/>
+					<input type="hidden" name="outcome" value={ data.Outcome }/>
+					@components.ModalAction() {
+						@components.ModalCancelButton("Cancel")
+						@resolveConfirmButton(data.Outcome)
+					}
+				</form>
+			}
+			@components.ModalBackdrop()
+		}
+	</div>
+}
+
+// resolveConfirmButton renders the confirm button with the appropriate variant.
+templ resolveConfirmButton(outcome string) {
+	if outcome == "yes" {
+		@components.ButtonSubmit(fmt.Sprintf("Resolve %s", strings.ToUpper(outcome)), "success", "", nil)
+	} else {
+		@components.ButtonSubmit(fmt.Sprintf("Resolve %s", strings.ToUpper(outcome)), "error", "", nil)
+	}
+}
+
+// ResolveError renders the resolution error modal.
+templ ResolveError(msg string) {
+	<div hx-on::load="document.getElementById('resolve-modal').showModal()">
+		@components.Modal("resolve-modal") {
+			@components.ModalBox() {
+				@components.ModalTitle("Resolution Failed")
+				<div class="py-4">
+					@components.AlertError(msg)
+				</div>
+				@components.ModalAction() {
+					@components.ModalCancelButton("Close")
+				}
+			}
+			@components.ModalBackdrop()
+		}
+	</div>
+}

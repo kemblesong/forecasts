@@ -17,21 +17,23 @@ import (
 
 // PageHandler handles page requests using templ templates.
 type PageHandler struct {
-	auth      *service.AuthService
-	workspace *service.WorkspaceService
-	question  *service.QuestionService
-	queries   *repository.Queries
-	config    *service.AppConfig
+	auth       *service.AuthService
+	workspace  *service.WorkspaceService
+	question   *service.QuestionService
+	resolution *service.ResolutionService
+	queries    *repository.Queries
+	config     *service.AppConfig
 }
 
 // NewPageHandler creates a new PageHandler.
-func NewPageHandler(auth *service.AuthService, workspace *service.WorkspaceService, question *service.QuestionService, queries *repository.Queries, config *service.AppConfig) *PageHandler {
+func NewPageHandler(auth *service.AuthService, workspace *service.WorkspaceService, question *service.QuestionService, resolution *service.ResolutionService, queries *repository.Queries, config *service.AppConfig) *PageHandler {
 	return &PageHandler{
-		auth:      auth,
-		workspace: workspace,
-		question:  question,
-		queries:   queries,
-		config:    config,
+		auth:       auth,
+		workspace:  workspace,
+		question:   question,
+		resolution: resolution,
+		queries:    queries,
+		config:     config,
 	}
 }
 
@@ -211,6 +213,9 @@ func (h *PageHandler) ViewQuestion(w http.ResponseWriter, r *http.Request) {
 	// Get trades for timeline
 	trades, _ := h.queries.GetTradesByQuestion(r.Context(), question.ID)
 
+	// Check if user can resolve this question
+	canResolve := h.resolution.CanUserResolve(user, question)
+
 	data := questionpages.ViewData{
 		User:        user,
 		Question:    question,
@@ -221,6 +226,7 @@ func (h *PageHandler) ViewQuestion(w http.ResponseWriter, r *http.Request) {
 		Position:    position,
 		Volume:      numericToFloat64(volume),
 		Trades:      trades,
+		CanResolve:  canResolve,
 	}
 
 	Render(w, r, questionpages.View(data))
@@ -243,6 +249,21 @@ func numericToFloat64(n pgtype.Numeric) float64 {
 		return 0
 	}
 	return f.Float64
+}
+
+// MyQuestions renders the user's created questions page.
+func (h *PageHandler) MyQuestions(w http.ResponseWriter, r *http.Request) {
+	user, ok := h.getAuthenticatedUser(w, r)
+	if !ok {
+		return
+	}
+
+	questions, err := h.question.ListQuestionsByCreator(r.Context(), user.ID)
+	if err != nil {
+		questions = []service.MyQuestionWithPrice{}
+	}
+
+	Render(w, r, questionpages.MyQuestions(user, questions))
 }
 
 // Leaderboard renders the leaderboard page.

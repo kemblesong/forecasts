@@ -37,6 +37,7 @@ type Querier interface {
 	GetWorkspaceByInviteCode(ctx context.Context, inviteCode string) (Workspace, error)
 	GetWorkspaceBySlug(ctx context.Context, slug string) (Workspace, error)
 	ListLiveQuestions(ctx context.Context, workspaceID pgtype.UUID) ([]ListLiveQuestionsRow, error)
+	ListQuestionsByCreator(ctx context.Context, createdBy pgtype.UUID) ([]ListQuestionsByCreatorRow, error)
 	ListQuestionsByStatus(ctx context.Context, arg ListQuestionsByStatusParams) ([]Question, error)
 	ListQuestionsByWorkspace(ctx context.Context, workspaceID pgtype.UUID) ([]Question, error)
 	ListResolvedQuestions(ctx context.Context, arg ListResolvedQuestionsParams) ([]ListResolvedQuestionsRow, error)

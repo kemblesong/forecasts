@@ -629,7 +629,7 @@ func statusBadge(status string, resolvedOutcome string) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		case "closed":
-			templ_7745c5c3_Err = BadgeSecondary("Closed").Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = BadgeNeutral("Closed").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -640,7 +640,7 @@ func statusBadge(status string, resolvedOutcome string) templ.Component {
 					return templ_7745c5c3_Err
 				}
 			} else {
-				templ_7745c5c3_Err = BadgeError("NO").Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = BadgeSecondary("NO").Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

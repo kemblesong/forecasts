@@ -55,7 +55,7 @@ func CreateQuestionForm(title, description, deadline, errorMsg string) templ.Com
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<div class=\"flex gap-2 pt-4\"><a href=\"/\" class=\"btn btn-ghost\">Cancel</a>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "<div class=\"flex gap-2 pt-4 justify-end\"><a href=\"/\" class=\"btn btn-ghost\">Cancel</a>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

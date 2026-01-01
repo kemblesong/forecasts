@@ -48,3 +48,14 @@ JOIN users u ON q.created_by = u.id
 WHERE q.workspace_id = $1 AND q.status = 'resolved'
 ORDER BY q.resolved_at DESC
 LIMIT $2;
+
+-- name: ListQuestionsByCreator :many
+SELECT q.*, u.name as creator_name
+FROM questions q
+JOIN users u ON q.created_by = u.id
+WHERE q.created_by = $1
+ORDER BY
+    CASE WHEN q.status = 'closed' THEN 0
+         WHEN q.status = 'open' THEN 1
+         ELSE 2 END,
+    q.created_at DESC;

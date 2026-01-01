@@ -17,7 +17,7 @@ templ CreateQuestionForm(title, description, deadline, errorMsg string) {
 		@components.FormField("Question Title", "title", "text", "Will we ship Feature X by March 1?", title, true, nil)
 		@components.TextAreaField("Description", "description", "Include resolution criteria - how will we determine YES or NO?", description, true, nil)
 		@components.FormField("Resolution Deadline", "resolution_deadline", "datetime-local", "", deadline, true, nil)
-		<div class="flex gap-2 pt-4">
+		<div class="flex gap-2 pt-4 justify-end">
 			<a href="/" class="btn btn-ghost">Cancel</a>
 			@components.ButtonSubmit("Create Question", "primary", "", nil)
 		</div>

@@ -50,6 +50,7 @@ func main() {
 	workspaceService := service.NewWorkspaceService(pool, queries, authService)
 	questionService := service.NewQuestionService(queries)
 	tradeService := service.NewTradeService(pool, queries)
+	resolutionService := service.NewResolutionService(pool, queries)
 
 	appConfig := &service.AppConfig{
 		CookieName:      cfg.CookieName,
@@ -59,11 +60,12 @@ func main() {
 
 	// Initialize handlers
 	authHandler := handler.NewAuthHandler(authService, cfg.CookieName)
-	pageHandler := handler.NewPageHandler(authService, workspaceService, questionService, queries, appConfig)
+	pageHandler := handler.NewPageHandler(authService, workspaceService, questionService, resolutionService, queries, appConfig)
 	authPartialHandler := handler.NewAuthPartialHandler(authService, workspaceService, appConfig)
 	tradePartialHandler := handler.NewTradePartialHandler(authService, tradeService, appConfig)
 	settingsPartialHandler := handler.NewSettingsPartialHandler(authService, workspaceService, appConfig)
 	questionPartialHandler := handler.NewQuestionPartialHandler(authService, questionService, appConfig)
+	resolutionPartialHandler := handler.NewResolutionPartialHandler(authService, resolutionService, questionService, appConfig)
 
 	// Create router
 	r := chi.NewRouter()
@@ -99,6 +101,7 @@ func main() {
 	// Question pages
 	r.Get("/questions/new", pageHandler.NewQuestion)
 	r.Get("/questions/{id}", pageHandler.ViewQuestion)
+	r.Get("/my-questions", pageHandler.MyQuestions)
 
 	// Auth partials
 	r.Post("/partials/auth/login", authPartialHandler.SubmitLogin)
@@ -122,6 +125,10 @@ func main() {
 
 	// Question partials
 	r.Post("/partials/questions/create", questionPartialHandler.SubmitCreateQuestion)
+
+	// Resolution partials
+	r.Get("/partials/resolution/modal", resolutionPartialHandler.ResolveModal)
+	r.Post("/partials/resolution/submit", resolutionPartialHandler.SubmitResolve)
 
 	// Start server
 	addr := ":" + cfg.Port

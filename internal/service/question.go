@@ -188,3 +188,34 @@ func (s *QuestionService) ListResolvedQuestions(ctx context.Context, workspaceID
 	}
 	return results, nil
 }
+
+// MyQuestionWithPrice extends a question with calculated prices for the My Questions page
+type MyQuestionWithPrice struct {
+	repository.ListQuestionsByCreatorRow
+	YesPrice float64
+	NoPrice  float64
+}
+
+// ListQuestionsByCreator returns all questions created by a user with calculated prices
+func (s *QuestionService) ListQuestionsByCreator(ctx context.Context, userID pgtype.UUID) ([]MyQuestionWithPrice, error) {
+	rows, err := s.queries.ListQuestionsByCreator(ctx, userID)
+	if err != nil {
+		return nil, err
+	}
+
+	results := make([]MyQuestionWithPrice, len(rows))
+	for i, row := range rows {
+		yesShares := numericToFloat64(row.YesShares)
+		noShares := numericToFloat64(row.NoShares)
+		b := numericToFloat64(row.LiquidityParam)
+
+		yesPrice := CalculateYesPrice(yesShares, noShares, b)
+
+		results[i] = MyQuestionWithPrice{
+			ListQuestionsByCreatorRow: row,
+			YesPrice:                  yesPrice,
+			NoPrice:                   1 - yesPrice,
+		}
+	}
+	return results, nil
+}

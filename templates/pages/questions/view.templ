@@ -22,6 +22,7 @@ type ViewData struct {
 	Position    repository.Position
 	Volume      float64
 	Trades      []repository.Trade
+	CanResolve  bool
 }
 
 // View renders the question detail page with trading interface.
@@ -57,6 +58,10 @@ templ View(data ViewData) {
 						if data.Question.Status == "open" {
 							@tradingSection(data.QuestionID)
 						}
+						// Resolution section (only if closed and user can resolve)
+						if data.Question.Status == "closed" && data.CanResolve {
+							@resolutionSection(data.QuestionID)
+						}
 						// User's position (if any)
 						if data.HasPosition {
 							@positionCard(data.Position, data.QuestionID, data.Question.Status == "open")
@@ -73,8 +78,9 @@ templ View(data ViewData) {
 						</div>
 					</div>
 				</div>
-				// Modal container for HTMX
+				// Modal containers for HTMX
 				<div id="buy-modal-container"></div>
+				<div id="resolve-modal-container"></div>
 			</div>
 		}
 	}
@@ -100,9 +106,9 @@ templ statusBadge(status string, resolvedOutcome pgtype.Text) {
 			@components.BadgeSecondary("Closed")
 		case "resolved":
 			if resolvedOutcome.Valid && resolvedOutcome.String == "yes" {
-				@components.BadgeInfo("Resolved YES")
+				@components.BadgeSuccess("Resolved YES")
 			} else {
-				@components.BadgeError("Resolved NO")
+				@components.BadgeSecondary("Resolved NO")
 			}
 		default:
 			@components.BadgeNeutral(status)
@@ -121,6 +127,27 @@ templ tradingSection(questionID string) {
 			"hx-target": "#buy-modal-container",
 			"hx-swap":   "innerHTML",
 		})
+	</div>
+}
+
+templ resolutionSection(questionID string) {
+	<div class="bg-warning/10 border border-warning rounded-lg p-4 mb-6">
+		<h3 class="font-semibold mb-2">Ready to Resolve</h3>
+		<p class="text-sm text-base-content/70 mb-4">
+			This question is closed. Select the correct outcome to pay out winning shareholders.
+		</p>
+		<div class="flex gap-4">
+			@components.ButtonSuccess("Resolve YES", "flex-1", templ.Attributes{
+				"hx-get":    fmt.Sprintf("/partials/resolution/modal?question_id=%s&outcome=yes", questionID),
+				"hx-target": "#resolve-modal-container",
+				"hx-swap":   "innerHTML",
+			})
+			@components.ButtonError("Resolve NO", "flex-1", templ.Attributes{
+				"hx-get":    fmt.Sprintf("/partials/resolution/modal?question_id=%s&outcome=no", questionID),
+				"hx-target": "#resolve-modal-container",
+				"hx-swap":   "innerHTML",
+			})
+		</div>
 	</div>
 }
 
@@ -178,9 +205,9 @@ templ tradeItem(trade repository.Trade) {
 		<div class="flex-1">
 			<div class="flex items-center gap-2">
 				if numericToFloat64(trade.Shares) < 0 {
-					<span class="badge badge-secondary badge-sm">SELL</span>
+					<span class="badge badge-neutral badge-sm">SELL</span>
 				} else {
-					<span class="badge badge-secondary badge-sm">BUY</span>
+					<span class="badge badge-neutral badge-sm">BUY</span>
 				}
 				<span class={ "font-semibold", templ.KV("text-success", strings.ToLower(trade.Side) == "yes"), templ.KV("text-error", strings.ToLower(trade.Side) == "no") }>
 					{ strings.ToUpper(trade.Side) }
