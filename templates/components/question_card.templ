@@ -130,12 +130,12 @@ templ ResolvedQuestionSection(title string, questions []service.ResolvedQuestion
 templ statusBadge(status string, resolvedOutcome string) {
 	switch status {
 		case "open":
-			@BadgeSuccess("Open")
+			@BadgeInfo("Open")
 		case "closed":
-			@BadgeWarning("Closed")
+			@BadgeSecondary("Closed")
 		case "resolved":
 			if resolvedOutcome == "yes" {
-				@BadgeInfo("YES")
+				@BadgeSuccess("YES")
 			} else {
 				@BadgeError("NO")
 			}

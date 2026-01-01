@@ -109,6 +109,9 @@ func main() {
 	r.Get("/partials/trades/buy-modal", tradePartialHandler.BuyModal)
 	r.Post("/partials/trades/preview", tradePartialHandler.TradePreview)
 	r.Post("/partials/trades/submit", tradePartialHandler.SubmitTrade)
+	r.Get("/partials/trades/sell-modal", tradePartialHandler.SellModal)
+	r.Post("/partials/trades/sell-preview", tradePartialHandler.SellPreview)
+	r.Post("/partials/trades/submit-sell", tradePartialHandler.SubmitSell)
 
 	// Settings partials
 	r.Post("/partials/settings/profile", settingsPartialHandler.SubmitProfile)

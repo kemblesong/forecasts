@@ -138,3 +138,100 @@ func (h *TradePartialHandler) SubmitTrade(w http.ResponseWriter, r *http.Request
 
 	HXRedirect(w, fmt.Sprintf("/questions/%s", questionID))
 }
+
+// SellModal handles GET requests to display the sell modal.
+func (h *TradePartialHandler) SellModal(w http.ResponseWriter, r *http.Request) {
+	user, err := h.getUser(r)
+	if err != nil {
+		HXRedirect(w, "/login")
+		return
+	}
+
+	questionID := r.URL.Query().Get("question_id")
+	side := r.URL.Query().Get("side")
+
+	if side != "yes" && side != "no" {
+		Render(w, r, components.AlertError("Invalid side parameter"))
+		return
+	}
+
+	// Get sell preview with 1 share to get current price and max shares
+	preview, err := h.trade.GetSellPreview(r.Context(), user.ID, parseUUID(questionID), 1, side)
+	if err != nil {
+		Render(w, r, components.AlertError(err.Error()))
+		return
+	}
+
+	data := trades.SellModalData{
+		QuestionID:   questionID,
+		Side:         side,
+		CurrentPrice: preview.CurrentPrice,
+		MaxShares:    preview.MaxShares,
+	}
+
+	Render(w, r, trades.SellModal(data))
+}
+
+// SellPreview handles POST requests to calculate and return the sell preview.
+func (h *TradePartialHandler) SellPreview(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+
+	user, err := h.getUser(r)
+	if err != nil {
+		Render(w, r, trades.SellPreviewError("Please log in"))
+		return
+	}
+
+	questionID := r.FormValue("question_id")
+	side := r.FormValue("side")
+	sharesStr := r.FormValue("shares")
+
+	shares, err := strconv.ParseFloat(sharesStr, 64)
+	if err != nil || shares <= 0 {
+		Render(w, r, trades.SellPreviewError("Enter a valid amount"))
+		return
+	}
+
+	preview, err := h.trade.GetSellPreview(r.Context(), user.ID, parseUUID(questionID), shares, side)
+	if err != nil {
+		Render(w, r, trades.SellPreviewError(err.Error()))
+		return
+	}
+
+	Render(w, r, trades.SellPreviewSection(preview))
+}
+
+// SubmitSell handles POST requests to execute a sell.
+func (h *TradePartialHandler) SubmitSell(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		w.WriteHeader(http.StatusMethodNotAllowed)
+		return
+	}
+
+	user, err := h.getUser(r)
+	if err != nil {
+		HXRedirect(w, "/login")
+		return
+	}
+
+	questionID := r.FormValue("question_id")
+	side := r.FormValue("side")
+	sharesStr := r.FormValue("shares")
+
+	shares, err := strconv.ParseFloat(sharesStr, 64)
+	if err != nil || shares <= 0 {
+		Render(w, r, trades.SellError("Invalid amount"))
+		return
+	}
+
+	_, err = h.trade.ExecuteSell(r.Context(), user.ID, parseUUID(questionID), shares, side)
+	if err != nil {
+		Render(w, r, trades.SellError(err.Error()))
+		return
+	}
+
+	HXRedirect(w, fmt.Sprintf("/questions/%s", questionID))
+}

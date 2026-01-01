@@ -624,18 +624,18 @@ func statusBadge(status string, resolvedOutcome string) templ.Component {
 		ctx = templ.ClearChildren(ctx)
 		switch status {
 		case "open":
-			templ_7745c5c3_Err = BadgeSuccess("Open").Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = BadgeInfo("Open").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		case "closed":
-			templ_7745c5c3_Err = BadgeWarning("Closed").Render(ctx, templ_7745c5c3_Buffer)
+			templ_7745c5c3_Err = BadgeSecondary("Closed").Render(ctx, templ_7745c5c3_Buffer)
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		case "resolved":
 			if resolvedOutcome == "yes" {
-				templ_7745c5c3_Err = BadgeInfo("YES").Render(ctx, templ_7745c5c3_Buffer)
+				templ_7745c5c3_Err = BadgeSuccess("YES").Render(ctx, templ_7745c5c3_Buffer)
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

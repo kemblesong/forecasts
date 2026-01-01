@@ -59,7 +59,7 @@ templ View(data ViewData) {
 						}
 						// User's position (if any)
 						if data.HasPosition {
-							@positionCard(data.Position)
+							@positionCard(data.Position, data.QuestionID, data.Question.Status == "open")
 						}
 						// Trade timeline
 						@tradeTimeline(data.Trades)
@@ -95,9 +95,9 @@ templ ViewNotFound(user *repository.User) {
 templ statusBadge(status string, resolvedOutcome pgtype.Text) {
 	switch status {
 		case "open":
-			@components.BadgeSuccess("Open")
+			@components.BadgeInfo("Open")
 		case "closed":
-			@components.BadgeWarning("Closed")
+			@components.BadgeSecondary("Closed")
 		case "resolved":
 			if resolvedOutcome.Valid && resolvedOutcome.String == "yes" {
 				@components.BadgeInfo("Resolved YES")
@@ -124,19 +124,40 @@ templ tradingSection(questionID string) {
 	</div>
 }
 
-templ positionCard(position repository.Position) {
+templ positionCard(position repository.Position, questionID string, isOpen bool) {
 	<div class="bg-base-200 rounded-lg p-4 mb-6">
 		<h3 class="font-semibold mb-2">Your Position</h3>
-		<div class="flex gap-6 text-sm">
-			if numericToFloat64(position.YesShares) > 0 {
-				<span class="text-success">{ fmt.Sprintf("%.1f YES shares", numericToFloat64(position.YesShares)) }</span>
+		<div class="flex flex-col gap-3">
+			<div class="flex gap-6 text-sm">
+				if numericToFloat64(position.YesShares) > 0 {
+					<span class="text-success">{ fmt.Sprintf("%.1f YES shares", numericToFloat64(position.YesShares)) }</span>
+				}
+				if numericToFloat64(position.NoShares) > 0 {
+					<span class="text-error">{ fmt.Sprintf("%.1f NO shares", numericToFloat64(position.NoShares)) }</span>
+				}
+				<span class="text-base-content/60">{ fmt.Sprintf("Total invested: %.0f credits", numericToFloat64(position.TotalCost)) }</span>
+			</div>
+			if isOpen {
+				<div class="flex gap-2">
+					if numericToFloat64(position.YesShares) > 0 {
+						@components.Button("Sell YES", "warning", "btn-sm", templ.Attributes{
+							"hx-get":    fmt.Sprintf("/partials/trades/sell-modal?question_id=%s&side=yes", questionID),
+							"hx-target": "#sell-modal-container",
+							"hx-swap":   "innerHTML",
+						})
+					}
+					if numericToFloat64(position.NoShares) > 0 {
+						@components.Button("Sell NO", "warning", "btn-sm", templ.Attributes{
+							"hx-get":    fmt.Sprintf("/partials/trades/sell-modal?question_id=%s&side=no", questionID),
+							"hx-target": "#sell-modal-container",
+							"hx-swap":   "innerHTML",
+						})
+					}
+				</div>
 			}
-			if numericToFloat64(position.NoShares) > 0 {
-				<span class="text-error">{ fmt.Sprintf("%.1f NO shares", numericToFloat64(position.NoShares)) }</span>
-			}
-			<span class="text-base-content/60">{ fmt.Sprintf("Total invested: %.0f credits", numericToFloat64(position.TotalCost)) }</span>
 		</div>
 	</div>
+	<div id="sell-modal-container"></div>
 }
 
 templ tradeTimeline(trades []repository.Trade) {
@@ -156,11 +177,20 @@ templ tradeItem(trade repository.Trade) {
 	<div class="flex items-start justify-between py-3 border-b border-base-300 last:border-b-0">
 		<div class="flex-1">
 			<div class="flex items-center gap-2">
+				if numericToFloat64(trade.Shares) < 0 {
+					<span class="badge badge-secondary badge-sm">SELL</span>
+				} else {
+					<span class="badge badge-secondary badge-sm">BUY</span>
+				}
 				<span class={ "font-semibold", templ.KV("text-success", strings.ToLower(trade.Side) == "yes"), templ.KV("text-error", strings.ToLower(trade.Side) == "no") }>
 					{ strings.ToUpper(trade.Side) }
 				</span>
 				<span class="text-sm">
-					{ fmt.Sprintf("%.1f shares for %.0f credits", numericToFloat64(trade.Shares), numericToFloat64(trade.Cost)) }
+					if numericToFloat64(trade.Shares) < 0 {
+						{ fmt.Sprintf("%.1f shares for %.0f credits", -numericToFloat64(trade.Shares), -numericToFloat64(trade.Cost)) }
+					} else {
+						{ fmt.Sprintf("%.1f shares for %.0f credits", numericToFloat64(trade.Shares), numericToFloat64(trade.Cost)) }
+					}
 				</span>
 			</div>
 			<div class="text-xs text-base-content/60 mt-1">
