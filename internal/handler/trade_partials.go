@@ -1,6 +1,7 @@
 package handler
 
 import (
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -135,5 +136,5 @@ func (h *TradePartialHandler) SubmitTrade(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	Render(w, r, trades.TradeSuccess(questionID))
+	HXRedirect(w, fmt.Sprintf("/questions/%s", questionID))
 }

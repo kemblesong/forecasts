@@ -103,10 +103,3 @@ templ TradeError(msg string) {
 	</div>
 }
 
-// TradeSuccess renders the success response that closes modal and redirects.
-templ TradeSuccess(questionID string) {
-	<div
-		{ templ.Attributes{"hx-on::load": fmt.Sprintf("document.getElementById('buy-modal').close(); window.location.href = '/questions/%s'", questionID)}... }
-	>
-	</div>
-}
