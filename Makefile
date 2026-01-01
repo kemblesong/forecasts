@@ -11,9 +11,10 @@ GOOSE = go run github.com/pressly/goose/v3/cmd/goose
 SQLC = go run github.com/sqlc-dev/sqlc/cmd/sqlc
 TEMPL = go run github.com/a-h/templ/cmd/templ
 
-# Tailwind/DaisyUI versions
+# Tailwind/DaisyUI/HTMX versions
 TAILWIND_VERSION = 4.1.8
 DAISYUI_VERSION = 5.0.38
+HTMX_VERSION = 2.0.4
 
 .PHONY: help db-up db-down db-logs db-shell db-reset db-seed db-reset-seed migrate-up migrate-down migrate-down-all migrate-status migrate-create generate templ-generate setup test build run dev clean assets css css-watch css-deps
 
@@ -105,6 +106,9 @@ css-deps: ## Download Tailwind CSS and DaisyUI
 assets: ## Copy static assets to dist
 	@mkdir -p assets/dist
 	@cp assets/*.ico assets/*.png assets/dist/ 2>/dev/null || true
+	@echo "Downloading HTMX v$(HTMX_VERSION)..."
+	@curl -sL -o assets/dist/htmx.min.js https://unpkg.com/htmx.org@$(HTMX_VERSION)/dist/htmx.min.js
+	@curl -sL -o assets/dist/response-targets.js https://unpkg.com/htmx-ext-response-targets@$(HTMX_VERSION)/response-targets.js
 
 # CSS (standalone tailwindcss with daisyui)
 css: assets ## Build CSS once
