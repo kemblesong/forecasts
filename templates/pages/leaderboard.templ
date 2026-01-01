@@ -1,0 +1,111 @@
+package pages
+
+import (
+	"fmt"
+	"strings"
+
+	"github.com/kemblesong/forecasts/internal/repository"
+	"github.com/kemblesong/forecasts/templates/components"
+	"github.com/kemblesong/forecasts/templates/layouts"
+)
+
+// Leaderboard renders the leaderboard page showing top users by credits.
+templ Leaderboard(user *repository.User, leaders []repository.User) {
+	@layouts.RootPage() {
+		@layouts.PageWithNavbar(user) {
+			<div class="container mx-auto p-4 max-w-2xl">
+				<div class="mb-8">
+					<h1 class="text-3xl font-bold">Leaderboard</h1>
+					<p class="text-base-content/70 mt-2">Top performers in your workspace</p>
+				</div>
+				<div class="card bg-base-100 shadow-sm">
+					<div class="card-body p-0">
+						if len(leaders) == 0 {
+							<div class="p-8 text-center text-base-content/70">
+								No users yet.
+							</div>
+						} else {
+							<ul class="divide-y divide-base-200">
+								for i, leader := range leaders {
+									@leaderboardRow(i+1, leader)
+								}
+							</ul>
+						}
+					</div>
+				</div>
+			</div>
+		}
+	}
+}
+
+// leaderboardRow renders a single row in the leaderboard.
+templ leaderboardRow(rank int, leader repository.User) {
+	<li class="flex items-center gap-4 p-4 hover:bg-base-200/50 transition-colors">
+		// Rank with medal styling for top 3
+		<div class="w-8 text-center">
+			if rank == 1 {
+				<span class="text-2xl">🥇</span>
+			} else if rank == 2 {
+				<span class="text-2xl">🥈</span>
+			} else if rank == 3 {
+				<span class="text-2xl">🥉</span>
+			} else {
+				<span class="text-lg font-bold text-base-content/50">{ fmt.Sprintf("#%d", rank) }</span>
+			}
+		</div>
+		// Avatar
+		@leaderAvatar(leader)
+		// Name and role
+		<div class="flex-1 min-w-0">
+			<div class="flex items-center gap-2">
+				<span class="font-semibold truncate">{ leader.Name }</span>
+				if leader.Role == "owner" {
+					@components.BadgeSecondary("Owner")
+				}
+			</div>
+			<div class="text-sm text-base-content/60">
+				Member since { formatDate(leader.CreatedAt.Time) }
+			</div>
+		</div>
+		// Credits
+		<div class="text-right">
+			@components.BadgePrimary(fmt.Sprintf("%d credits", leader.CreditBalance))
+		</div>
+	</li>
+}
+
+// leaderAvatar renders the avatar for a leader, using image if available or initials.
+templ leaderAvatar(leader repository.User) {
+	if leader.AvatarUrl.Valid && leader.AvatarUrl.String != "" {
+		<div class="avatar">
+			<div class="w-12 rounded-full">
+				<img src={ leader.AvatarUrl.String } alt={ leader.Name }/>
+			</div>
+		</div>
+	} else {
+		@components.AvatarWithSize(getInitials(leader.Name), "w-12")
+	}
+}
+
+// getInitials returns the first two initials of a name.
+func getInitials(name string) string {
+	parts := strings.Fields(name)
+	if len(parts) == 0 {
+		return "?"
+	}
+	if len(parts) == 1 {
+		if len(parts[0]) >= 2 {
+			return strings.ToUpper(parts[0][:2])
+		}
+		return strings.ToUpper(parts[0])
+	}
+	return strings.ToUpper(string(parts[0][0]) + string(parts[1][0]))
+}
+
+// formatDate formats a time.Time as "Jan 2006".
+func formatDate(t any) string {
+	if t, ok := t.(interface{ Format(string) string }); ok {
+		return t.Format("Jan 2006")
+	}
+	return ""
+}

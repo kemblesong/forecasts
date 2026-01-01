@@ -37,7 +37,7 @@ func RootPage() templ.Component {
 			templ_7745c5c3_Var1 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!doctype html><html data-theme=\"dim\" hx-ext=\"response-targets\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Forecasts - Internal Prediction Market</title><link rel=\"preconnect\" href=\"https://fonts.googleapis.com\"><link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin><link href=\"https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,100..900;1,100..900&display=swap\" rel=\"stylesheet\"><link href=\"/public/main.css\" rel=\"stylesheet\"><script src=\"/public/htmgo.js\"></script></head><body class=\"min-h-screen bg-base-200\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!doctype html><html hx-ext=\"response-targets\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Forecasts - Internal Prediction Market</title><link href=\"/public/main.css\" rel=\"stylesheet\"><script src=\"/public/htmgo.js\"></script><script>\n\t\t\t\t(function() {\n\t\t\t\t\tconst theme = localStorage.getItem('theme') || 'auto';\n\t\t\t\t\tapplyTheme(theme);\n\t\t\t\t})();\n\t\t\t\tfunction applyTheme(theme) {\n\t\t\t\t\tif (theme === 'auto') {\n\t\t\t\t\t\tconst prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;\n\t\t\t\t\t\tdocument.documentElement.setAttribute('data-theme', prefersDark ? 'dim' : 'pastel');\n\t\t\t\t\t} else {\n\t\t\t\t\t\tdocument.documentElement.setAttribute('data-theme', theme);\n\t\t\t\t\t}\n\t\t\t\t}\n\t\t\t\tfunction setTheme(theme) {\n\t\t\t\t\tlocalStorage.setItem('theme', theme);\n\t\t\t\t\tapplyTheme(theme);\n\t\t\t\t}\n\t\t\t</script></head><body class=\"min-h-screen bg-base-200\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -117,14 +117,14 @@ func Navbar(user *repository.User) templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<div class=\"navbar bg-base-100 shadow-sm\"><div class=\"flex-1 flex items-center gap-4\"><a href=\"/\" class=\"btn btn-ghost text-xl italic\">Forecasts</a> <a href=\"/questions/new\" class=\"btn btn-primary btn-sm\">New Question</a></div><div class=\"flex-none gap-2\"><div class=\"dropdown dropdown-end\"><div tabindex=\"0\" role=\"button\" class=\"btn btn-ghost\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<div class=\"navbar bg-base-100 shadow-sm\"><div class=\"flex-1 flex items-center gap-4\"><a href=\"/\" class=\"btn btn-ghost text-xl italic\">Forecasts</a> <a href=\"/questions/new\" class=\"btn btn-primary btn-sm\">New Question</a> <a href=\"/leaderboard\" class=\"btn btn-ghost btn-sm\">Leaderboard</a></div><div class=\"flex-none gap-2\"><div class=\"dropdown dropdown-end\"><div tabindex=\"0\" role=\"button\" class=\"btn btn-ghost\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var4 string
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(user.Name)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layouts/root.templ`, Line: 48, Col: 16}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layouts/root.templ`, Line: 64, Col: 16}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 		if templ_7745c5c3_Err != nil {
@@ -148,7 +148,7 @@ func Navbar(user *repository.User) templ.Component {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<li><form method=\"POST\" action=\"/logout\"><button type=\"submit\" class=\"w-full text-left\">Logout</button></form></li></ul></div></div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<li><details><summary>Theme</summary><ul><li><a onclick=\"setTheme('pastel')\">Light</a></li><li><a onclick=\"setTheme('dim')\">Dark</a></li><li><a onclick=\"setTheme('auto')\">Auto</a></li></ul></details></li><li><form method=\"POST\" action=\"/logout\"><button type=\"submit\" class=\"w-full text-left\">Logout</button></form></li></ul></div></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

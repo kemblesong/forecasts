@@ -244,3 +244,21 @@ func numericToFloat64(n pgtype.Numeric) float64 {
 	}
 	return f.Float64
 }
+
+// Leaderboard renders the leaderboard page.
+func (h *PageHandler) Leaderboard(w http.ResponseWriter, r *http.Request) {
+	user, ok := h.getAuthenticatedUser(w, r)
+	if !ok {
+		return
+	}
+
+	leaders, err := h.queries.GetLeaderboard(r.Context(), repository.GetLeaderboardParams{
+		WorkspaceID: user.WorkspaceID,
+		Limit:       5,
+	})
+	if err != nil {
+		leaders = []repository.User{}
+	}
+
+	Render(w, r, pages.Leaderboard(user, leaders))
+}

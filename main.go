@@ -88,6 +88,9 @@ func main() {
 	r.Get("/settings", pageHandler.Settings)
 	r.Get("/workspace/settings", pageHandler.WorkspaceSettings)
 
+	// Leaderboard
+	r.Get("/leaderboard", pageHandler.Leaderboard)
+
 	// Question pages
 	r.Get("/questions/new", pageHandler.NewQuestion)
 	r.Get("/questions/{id}", pageHandler.ViewQuestion)
