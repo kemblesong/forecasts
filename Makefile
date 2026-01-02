@@ -105,7 +105,7 @@ css-deps: ## Download Tailwind CSS and DaisyUI
 # Static assets
 assets: ## Copy static assets to dist
 	@mkdir -p assets/dist
-	@cp assets/*.ico assets/*.png assets/dist/ 2>/dev/null || true
+	@cp assets/*.ico assets/*.png assets/*.svg assets/*.webmanifest assets/dist/ 2>/dev/null || true
 	@echo "Downloading HTMX v$(HTMX_VERSION)..."
 	@curl -sL -o assets/dist/htmx.min.js https://unpkg.com/htmx.org@$(HTMX_VERSION)/dist/htmx.min.js
 	@curl -sL -o assets/dist/response-targets.js https://unpkg.com/htmx-ext-response-targets@$(HTMX_VERSION)/response-targets.js
