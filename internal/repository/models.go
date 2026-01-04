@@ -18,6 +18,15 @@ type Position struct {
 	UpdatedAt  pgtype.Timestamptz `db:"updated_at" json:"updated_at"`
 }
 
+type PulseUpdate struct {
+	ID          pgtype.UUID        `db:"id" json:"id"`
+	QuestionID  pgtype.UUID        `db:"question_id" json:"question_id"`
+	Probability pgtype.Numeric     `db:"probability" json:"probability"`
+	Reasoning   string             `db:"reasoning" json:"reasoning"`
+	Sources     []string           `db:"sources" json:"sources"`
+	CreatedAt   pgtype.Timestamptz `db:"created_at" json:"created_at"`
+}
+
 type Question struct {
 	ID                 pgtype.UUID        `db:"id" json:"id"`
 	WorkspaceID        pgtype.UUID        `db:"workspace_id" json:"workspace_id"`
@@ -33,6 +42,8 @@ type Question struct {
 	CreatedAt          pgtype.Timestamptz `db:"created_at" json:"created_at"`
 	ResolvedAt         pgtype.Timestamptz `db:"resolved_at" json:"resolved_at"`
 	ResolvedBy         pgtype.UUID        `db:"resolved_by" json:"resolved_by"`
+	Mode               string             `db:"mode" json:"mode"`
+	CurrentProbability pgtype.Numeric     `db:"current_probability" json:"current_probability"`
 }
 
 type Session struct {

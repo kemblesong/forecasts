@@ -59,7 +59,7 @@ func Signup() templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<h1 class=\"card-title text-2xl font-bold mb-2\">Create Your Workspace</h1><p class=\"text-base-content/70 mb-6\">Start your team's prediction market</p><div id=\"signup-form-container\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<h1 class=\"card-title text-2xl font-bold mb-2\">Create Your Workspace</h1><p class=\"text-base-content/70 mb-6\">Harness your team's collective intelligence</p><div id=\"signup-form-container\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

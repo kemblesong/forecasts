@@ -16,8 +16,8 @@ COPY . .
 # Install goose for migrations (static build for Alpine runtime)
 RUN CGO_ENABLED=0 go install github.com/pressly/goose/v3/cmd/goose@latest
 
-# Generate templ code, build CSS, and compile application (static build for Alpine runtime)
-RUN CGO_ENABLED=0 make css-deps build
+# Generate templ code, build CSS, and compile server (static build for Alpine runtime)
+RUN CGO_ENABLED=0 make css-deps templ-generate css build-server
 
 # Runtime stage
 FROM alpine:3.19

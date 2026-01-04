@@ -59,7 +59,7 @@ func Join(inviteCode string) templ.Component {
 					}()
 				}
 				ctx = templ.InitializeContext(ctx)
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<h1 class=\"card-title text-2xl font-bold mb-2\">Join a Workspace</h1><p class=\"text-base-content/70 mb-6\">Enter your invite code to join an existing prediction market</p><div id=\"join-form-container\">")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<h1 class=\"card-title text-2xl font-bold mb-2\">Join a Workspace</h1><p class=\"text-base-content/70 mb-6\">Enter your invite code to join your team</p><div id=\"join-form-container\">")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

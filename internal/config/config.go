@@ -14,12 +14,22 @@ type Config struct {
 	CookieSecure    bool
 	Env             string
 	Port            string
+
+	// Pulse worker config
+	OpenAIAPIKey  string
+	TavilyAPIKey  string
+	PulseInterval time.Duration
 }
 
 func Load() (*Config, error) {
 	_ = godotenv.Load()
 
 	env := getEnv("ENV", "development")
+
+	pulseInterval, err := time.ParseDuration(getEnv("PULSE_INTERVAL", "1h"))
+	if err != nil {
+		pulseInterval = time.Hour
+	}
 
 	return &Config{
 		DatabaseURL:     getEnv("DATABASE_URL", "postgres://forecasts:forecasts@localhost:5433/forecasts?sslmode=disable"),
@@ -28,6 +38,10 @@ func Load() (*Config, error) {
 		CookieSecure:    env == "production",
 		Env:             env,
 		Port:            getEnv("PORT", "8080"),
+
+		OpenAIAPIKey:  getEnv("OPENAI_API_KEY", ""),
+		TavilyAPIKey:  getEnv("TAVILY_API_KEY", ""),
+		PulseInterval: pulseInterval,
 	}, nil
 }
 

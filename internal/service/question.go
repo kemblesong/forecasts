@@ -61,6 +61,7 @@ func (s *QuestionService) CreateQuestion(
 
 	// Create with LMSR defaults: yes_shares=0, no_shares=0, liquidity_param=100
 	// The database defaults handle yes_shares and no_shares
+	// Default to market mode for now (UI doesn't support pulse mode selection yet)
 	question, err := s.queries.CreateQuestion(ctx, repository.CreateQuestionParams{
 		WorkspaceID: workspaceID,
 		Title:       title,
@@ -76,6 +77,7 @@ func (s *QuestionService) CreateQuestion(
 			Valid: true,
 		},
 		CreatedBy: createdBy,
+		Mode:      "market",
 	})
 	if err != nil {
 		return nil, err

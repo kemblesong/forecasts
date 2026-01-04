@@ -1,6 +1,6 @@
 # Forecasts
 
-Internal prediction market platform for teams. Uses LMSR (Logarithmic Market Scoring Rule) for instant liquidity pricing.
+Team intelligence platform that combines crowdsourced forecasts with AI-driven research. Create questions answered by either human trading (Crowd Market) or autonomous AI agents (AI Pulse).
 
 ## Prerequisites
 

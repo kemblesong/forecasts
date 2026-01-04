@@ -31,14 +31,25 @@ Railway provides:
 - Automatic TLS/HTTPS termination
 - Simple environment variable management
 
-The Dockerfile handles:
+The platform has two services, each with its own Dockerfile:
+
+| Service | Dockerfile | Description |
+|---------|------------|-------------|
+| Server | `Dockerfile.server` | Web server (runs migrations on startup) |
+| Worker | `Dockerfile.worker` | Background pulse worker for AI-driven updates |
+
+`Dockerfile.server` handles:
 
 - Downloading standalone Tailwind CSS binary (no Node.js required)
 - Compiling CSS with DaisyUI
-- Building the htmgo application
+- Building the Go web server
 - Installing goose for migrations
 
-Migrations run automatically on startup via an entrypoint script.
+`Dockerfile.worker` handles:
+
+- Building the Go pulse worker binary
+
+Migrations run automatically on server startup via an entrypoint script.
 
 ## Consequences
 

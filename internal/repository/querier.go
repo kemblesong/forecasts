@@ -12,6 +12,7 @@ import (
 
 type Querier interface {
 	CloseQuestion(ctx context.Context, id pgtype.UUID) error
+	CreatePulseUpdate(ctx context.Context, arg CreatePulseUpdateParams) (PulseUpdate, error)
 	CreateQuestion(ctx context.Context, arg CreateQuestionParams) (Question, error)
 	CreateSession(ctx context.Context, arg CreateSessionParams) (Session, error)
 	CreateTrade(ctx context.Context, arg CreateTradeParams) (Trade, error)
@@ -21,6 +22,7 @@ type Querier interface {
 	DeleteSession(ctx context.Context, token string) error
 	DeleteUser(ctx context.Context, id pgtype.UUID) error
 	DeleteUserSessions(ctx context.Context, userID pgtype.UUID) error
+	GetLatestPulseUpdate(ctx context.Context, questionID pgtype.UUID) (PulseUpdate, error)
 	GetLeaderboard(ctx context.Context, arg GetLeaderboardParams) ([]User, error)
 	GetPosition(ctx context.Context, arg GetPositionParams) (Position, error)
 	GetPositionsByQuestion(ctx context.Context, questionID pgtype.UUID) ([]Position, error)
@@ -37,6 +39,8 @@ type Querier interface {
 	GetWorkspaceByInviteCode(ctx context.Context, inviteCode string) (Workspace, error)
 	GetWorkspaceBySlug(ctx context.Context, slug string) (Workspace, error)
 	ListLiveQuestions(ctx context.Context, workspaceID pgtype.UUID) ([]ListLiveQuestionsRow, error)
+	ListOpenPulseQuestions(ctx context.Context) ([]Question, error)
+	ListPulseUpdatesByQuestion(ctx context.Context, arg ListPulseUpdatesByQuestionParams) ([]PulseUpdate, error)
 	ListQuestionsByCreator(ctx context.Context, createdBy pgtype.UUID) ([]ListQuestionsByCreatorRow, error)
 	ListQuestionsByStatus(ctx context.Context, arg ListQuestionsByStatusParams) ([]Question, error)
 	ListQuestionsByWorkspace(ctx context.Context, workspaceID pgtype.UUID) ([]Question, error)
@@ -44,6 +48,7 @@ type Querier interface {
 	ListWorkspaces(ctx context.Context) ([]Workspace, error)
 	ReassignQuestions(ctx context.Context, arg ReassignQuestionsParams) error
 	ResolveQuestion(ctx context.Context, arg ResolveQuestionParams) (Question, error)
+	UpdateQuestionProbability(ctx context.Context, arg UpdateQuestionProbabilityParams) (Question, error)
 	UpdateQuestionShares(ctx context.Context, arg UpdateQuestionSharesParams) (Question, error)
 	UpdateUserCredits(ctx context.Context, arg UpdateUserCreditsParams) (User, error)
 	UpdateUserName(ctx context.Context, arg UpdateUserNameParams) (User, error)

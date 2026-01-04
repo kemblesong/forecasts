@@ -10,7 +10,7 @@ templ Join(inviteCode string) {
 	@layouts.RootPage() {
 		@layouts.CenteredCard() {
 			<h1 class="card-title text-2xl font-bold mb-2">Join a Workspace</h1>
-			<p class="text-base-content/70 mb-6">Enter your invite code to join an existing prediction market</p>
+			<p class="text-base-content/70 mb-6">Enter your invite code to join your team</p>
 			<div id="join-form-container">
 				@auth.JoinForm(inviteCode, "")
 			</div>

@@ -16,7 +16,7 @@ TAILWIND_VERSION = 4.1.8
 DAISYUI_VERSION = 5.0.38
 HTMX_VERSION = 2.0.4
 
-.PHONY: help db-up db-down db-logs db-shell db-reset db-seed db-reset-seed migrate-up migrate-down migrate-down-all migrate-status migrate-create generate templ-generate setup test build run dev clean assets css css-watch css-deps
+.PHONY: help db-up db-down db-logs db-shell db-reset db-seed db-reset-seed migrate-up migrate-down migrate-down-all migrate-status migrate-create generate templ-generate setup test build build-server run dev clean assets css css-watch css-deps worker build-worker up down logs-worker
 
 help: ## Show this help message
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sed 's/^[^:]*://' | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -123,15 +123,34 @@ setup: db-up migrate-up generate templ-generate css ## Complete development setu
 test: ## Run tests
 	go test ./...
 
-build: templ-generate css ## Build the application
-	go build -o bin/server .
+build: templ-generate css build-server build-worker ## Build both server and worker
+
+build-server: ## Build the server binary
+	go build -o bin/server ./cmd/server
 
 run: ## Run the server
-	go run .
+	go run ./cmd/server
 
 dev: ## Run development server with templ watch (run 'make css-watch' in another terminal)
-	$(TEMPL) generate --watch --proxy="http://localhost:8080" --cmd="go run ."
+	$(TEMPL) generate --watch --proxy="http://localhost:8080" --cmd="go run ./cmd/server"
 
 clean: ## Clean generated files and build artifacts
 	rm -rf bin/
 	rm -rf assets/dist/main.css
+
+# Worker commands
+worker: ## Run the pulse worker locally
+	go run ./cmd/worker
+
+build-worker: ## Build the worker binary
+	go build -o bin/worker ./cmd/worker
+
+# Docker commands for full stack
+up: ## Start all services (postgres + worker)
+	docker compose up -d
+
+down: ## Stop all services
+	docker compose down
+
+logs-worker: ## Show worker logs
+	docker compose logs -f worker

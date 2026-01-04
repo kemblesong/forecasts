@@ -17,7 +17,7 @@ templ Index(user *repository.User, liveQuestions []service.QuestionWithPrice, re
 				// Welcome header
 				<div class="mb-8">
 					<h1 class="text-3xl font-bold">{ fmt.Sprintf("Welcome, %s!", user.Name) }</h1>
-					<p class="text-base-content/70 mt-2">Your prediction market dashboard</p>
+					<p class="text-base-content/70 mt-2">Crowdsourced forecasts and AI-driven insights for your team</p>
 				</div>
 				// Live Questions Section
 				@components.QuestionSection("Live Questions", liveQuestions, "No live questions yet. Create one to get started!")
