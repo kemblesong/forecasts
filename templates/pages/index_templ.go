@@ -18,7 +18,7 @@ import (
 )
 
 // Index renders the dashboard page with live and resolved questions.
-func Index(user *repository.User, liveQuestions []service.QuestionWithPrice, resolvedQuestions []service.ResolvedQuestionWithPrice) templ.Component {
+func Index(user *repository.User, liveQuestions []service.QuestionWithProbability, resolvedQuestions []service.ResolvedQuestionWithProbability) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -76,7 +76,7 @@ func Index(user *repository.User, liveQuestions []service.QuestionWithPrice, res
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}
-				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</h1><p class=\"text-base-content/70 mt-2\">Crowdsourced forecasts and AI-driven insights for your team</p></div>")
+				templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, "</h1><p class=\"text-base-content/70 mt-2\">AI-powered research and probability estimates for your team</p></div>")
 				if templ_7745c5c3_Err != nil {
 					return templ_7745c5c3_Err
 				}

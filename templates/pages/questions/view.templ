@@ -2,7 +2,6 @@ package questions
 
 import (
 	"fmt"
-	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
@@ -13,19 +12,16 @@ import (
 
 // ViewData contains all data needed to render the question view page.
 type ViewData struct {
-	User        *repository.User
-	Question    *repository.Question
-	QuestionID  string
-	YesPct      int
-	NoPct       int
-	HasPosition bool
-	Position    repository.Position
-	Volume      float64
-	Trades      []repository.Trade
-	CanResolve  bool
+	User         *repository.User
+	Question     *repository.Question
+	QuestionID   string
+	YesPct       int
+	NoPct        int
+	PulseUpdates []repository.PulseUpdate
+	CanResolve   bool
 }
 
-// View renders the question detail page with trading interface.
+// View renders the question detail page with research timeline.
 templ View(data ViewData) {
 	@layouts.RootPage() {
 		@layouts.PageWithNavbar(data.User) {
@@ -40,7 +36,12 @@ templ View(data ViewData) {
 						// Header with title and status
 						<div class="flex justify-between items-start gap-4 mb-4">
 							<h1 class="text-2xl font-bold flex-1">{ data.Question.Title }</h1>
-							@statusBadge(data.Question.Status, data.Question.ResolvedOutcome)
+							<div class="flex items-center gap-2">
+								if data.Question.Status == "open" {
+									@liveIndicator()
+								}
+								@statusBadge(data.Question.Status, data.Question.ResolvedOutcome)
+							</div>
 						</div>
 						// Description
 						if data.Question.Description.Valid && data.Question.Description.String != "" {
@@ -54,24 +55,18 @@ templ View(data ViewData) {
 								<span class="text-error">{ fmt.Sprintf("NO %d%%", data.NoPct) }</span>
 							</div>
 						</div>
-						// Trading buttons (only if open)
-						if data.Question.Status == "open" {
-							@tradingSection(data.QuestionID)
-						}
 						// Resolution section (only if closed and user can resolve)
 						if data.Question.Status == "closed" && data.CanResolve {
 							@resolutionSection(data.QuestionID)
 						}
-						// User's position (if any)
-						if data.HasPosition {
-							@positionCard(data.Position, data.QuestionID, data.Question.Status == "open")
-						}
-						// Trade timeline
-						@tradeTimeline(data.Trades)
+						// Research timeline
+						@researchTimeline(data.PulseUpdates, data.Question.Status == "open")
 						// Metadata
 						<div class="divider"></div>
 						<div class="flex flex-wrap gap-4 text-sm text-base-content/60">
-							<span>{ fmt.Sprintf("Volume: %.0f credits", data.Volume) }</span>
+							if data.Question.UpdateInterval.Valid {
+								<span>{ fmt.Sprintf("Updates: %s", formatInterval(data.Question.UpdateInterval.String)) }</span>
+							}
 							if data.Question.ResolutionDeadline.Valid {
 								<span>{ fmt.Sprintf("Deadline: %s", data.Question.ResolutionDeadline.Time.Format("Jan 2, 2006 3:04 PM")) }</span>
 							}
@@ -79,7 +74,6 @@ templ View(data ViewData) {
 					</div>
 				</div>
 				// Modal containers for HTMX
-				<div id="buy-modal-container"></div>
 				<div id="resolve-modal-container"></div>
 			</div>
 		}
@@ -96,6 +90,16 @@ templ ViewNotFound(user *repository.User) {
 			</div>
 		}
 	}
+}
+
+templ liveIndicator() {
+	<span class="flex items-center gap-1.5 text-sm text-success font-medium">
+		<span class="relative flex h-2 w-2">
+			<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+			<span class="relative inline-flex rounded-full h-2 w-2 bg-success"></span>
+		</span>
+		Live
+	</span>
 }
 
 templ statusBadge(status string, resolvedOutcome pgtype.Text) {
@@ -115,26 +119,11 @@ templ statusBadge(status string, resolvedOutcome pgtype.Text) {
 	}
 }
 
-templ tradingSection(questionID string) {
-	<div class="flex gap-4 mb-6">
-		@components.ButtonSuccess("Buy YES", "flex-1 btn-lg", templ.Attributes{
-			"hx-get":    fmt.Sprintf("/partials/trades/buy-modal?question_id=%s&side=yes", questionID),
-			"hx-target": "#buy-modal-container",
-			"hx-swap":   "innerHTML",
-		})
-		@components.ButtonError("Buy NO", "flex-1 btn-lg", templ.Attributes{
-			"hx-get":    fmt.Sprintf("/partials/trades/buy-modal?question_id=%s&side=no", questionID),
-			"hx-target": "#buy-modal-container",
-			"hx-swap":   "innerHTML",
-		})
-	</div>
-}
-
 templ resolutionSection(questionID string) {
 	<div class="bg-warning/10 border border-warning rounded-lg p-4 mb-6">
 		<h3 class="font-semibold mb-2">Ready to Resolve</h3>
 		<p class="text-sm text-base-content/70 mb-4">
-			This question is closed. Select the correct outcome to pay out winning shareholders.
+			This question is closed. Select the correct outcome to mark this question as resolved.
 		</p>
 		<div class="flex gap-4">
 			@components.ButtonSuccess("Resolve YES", "flex-1", templ.Attributes{
@@ -151,83 +140,81 @@ templ resolutionSection(questionID string) {
 	</div>
 }
 
-templ positionCard(position repository.Position, questionID string, isOpen bool) {
+templ researchTimeline(updates []repository.PulseUpdate, isLive bool) {
 	<div class="bg-base-200 rounded-lg p-4 mb-6">
-		<h3 class="font-semibold mb-2">Your Position</h3>
-		<div class="flex flex-col gap-3">
-			<div class="flex gap-6 text-sm">
-				if numericToFloat64(position.YesShares) > 0 {
-					<span class="text-success">{ fmt.Sprintf("%.1f YES shares", numericToFloat64(position.YesShares)) }</span>
-				}
-				if numericToFloat64(position.NoShares) > 0 {
-					<span class="text-error">{ fmt.Sprintf("%.1f NO shares", numericToFloat64(position.NoShares)) }</span>
-				}
-				<span class="text-base-content/60">{ fmt.Sprintf("Total invested: %.0f credits", numericToFloat64(position.TotalCost)) }</span>
-			</div>
-			if isOpen {
-				<div class="flex gap-2">
-					if numericToFloat64(position.YesShares) > 0 {
-						@components.Button("Sell YES", "warning", "btn-sm", templ.Attributes{
-							"hx-get":    fmt.Sprintf("/partials/trades/sell-modal?question_id=%s&side=yes", questionID),
-							"hx-target": "#sell-modal-container",
-							"hx-swap":   "innerHTML",
-						})
-					}
-					if numericToFloat64(position.NoShares) > 0 {
-						@components.Button("Sell NO", "warning", "btn-sm", templ.Attributes{
-							"hx-get":    fmt.Sprintf("/partials/trades/sell-modal?question_id=%s&side=no", questionID),
-							"hx-target": "#sell-modal-container",
-							"hx-swap":   "innerHTML",
-						})
-					}
-				</div>
+		<div class="flex justify-between items-center mb-4">
+			<h3 class="font-semibold">Research Timeline</h3>
+			if isLive {
+				@liveIndicator()
 			}
 		</div>
-	</div>
-	<div id="sell-modal-container"></div>
-}
-
-templ tradeTimeline(trades []repository.Trade) {
-	if len(trades) > 0 {
-		<div class="bg-base-200 rounded-lg p-4 mb-6">
-			<h3 class="font-semibold mb-3">Trade Activity</h3>
-			<div>
-				for _, trade := range limitTrades(trades, 20) {
-					@tradeItem(trade)
+		if len(updates) == 0 {
+			<div class="text-center py-8 text-base-content/60">
+				<p>No research updates yet.</p>
+				<p class="text-sm mt-2">The AI will analyze this question soon.</p>
+			</div>
+		} else {
+			<div class="space-y-4">
+				for i, update := range limitUpdates(updates, 20) {
+					@researchUpdateItem(update, i > 0, updates)
 				}
 			</div>
-		</div>
-	}
+		}
+	</div>
 }
 
-templ tradeItem(trade repository.Trade) {
-	<div class="flex items-start justify-between py-3 border-b border-base-300 last:border-b-0">
-		<div class="flex-1">
+templ researchUpdateItem(update repository.PulseUpdate, hasPrevious bool, allUpdates []repository.PulseUpdate) {
+	<div class="border-b border-base-300 pb-4 last:border-b-0 last:pb-0">
+		<div class="flex justify-between items-start mb-2">
+			<span class="text-sm text-base-content/60">
+				{ update.CreatedAt.Time.Format("Jan 2, 3:04 PM") }
+			</span>
 			<div class="flex items-center gap-2">
-				if numericToFloat64(trade.Shares) < 0 {
-					<span class="badge badge-neutral badge-sm">SELL</span>
-				} else {
-					<span class="badge badge-neutral badge-sm">BUY</span>
-				}
-				<span class={ "font-semibold", templ.KV("text-success", strings.ToLower(trade.Side) == "yes"), templ.KV("text-error", strings.ToLower(trade.Side) == "no") }>
-					{ strings.ToUpper(trade.Side) }
-				</span>
-				<span class="text-sm">
-					if numericToFloat64(trade.Shares) < 0 {
-						{ fmt.Sprintf("%.1f shares for %.0f credits", -numericToFloat64(trade.Shares), -numericToFloat64(trade.Cost)) }
-					} else {
-						{ fmt.Sprintf("%.1f shares for %.0f credits", numericToFloat64(trade.Shares), numericToFloat64(trade.Cost)) }
-					}
-				</span>
-			</div>
-			<div class="text-xs text-base-content/60 mt-1">
-				{ fmt.Sprintf("%.0f%% -> %.0f%%", numericToFloat64(trade.PriceBefore)*100, numericToFloat64(trade.PriceAfter)*100) }
+				<span class="font-bold text-lg">{ fmt.Sprintf("%.0f%%", numericToFloat64(update.Probability)) }</span>
+				@probabilityChange(update, allUpdates)
 			</div>
 		</div>
-		<span class="text-xs text-base-content/50">
-			{ timeAgo(trade.CreatedAt.Time) }
-		</span>
+		<p class="text-sm mb-2">{ update.Reasoning }</p>
+		if len(update.Sources) > 0 {
+			<div class="flex flex-wrap gap-2">
+				for i, source := range update.Sources {
+					if i < 3 {
+						<a
+							href={ templ.SafeURL(source) }
+							target="_blank"
+							rel="noopener noreferrer"
+							class="badge badge-outline badge-sm hover:badge-primary transition-colors"
+						>
+							{ fmt.Sprintf("source %d", i+1) }
+						</a>
+					}
+				}
+				if len(update.Sources) > 3 {
+					<span class="badge badge-ghost badge-sm">{ fmt.Sprintf("+%d more", len(update.Sources)-3) }</span>
+				}
+			</div>
+		}
 	</div>
+}
+
+templ probabilityChange(current repository.PulseUpdate, allUpdates []repository.PulseUpdate) {
+	// Find previous update
+	for i, u := range allUpdates {
+		if u.ID == current.ID && i+1 < len(allUpdates) {
+			// Found current, get previous
+			{{ prev := allUpdates[i+1] }}
+			{{ currentProb := numericToFloat64(current.Probability) }}
+			{{ prevProb := numericToFloat64(prev.Probability) }}
+			{{ diff := currentProb - prevProb }}
+			if diff > 0.5 {
+				<span class="text-success text-sm font-medium">{ fmt.Sprintf("▲ +%.0f%%", diff) }</span>
+			} else if diff < -0.5 {
+				<span class="text-error text-sm font-medium">{ fmt.Sprintf("▼ %.0f%%", diff) }</span>
+			} else {
+				<span class="text-base-content/50 text-sm">—</span>
+			}
+		}
+	}
 }
 
 // Helper functions
@@ -273,9 +260,24 @@ func timeAgo(t time.Time) string {
 	}
 }
 
-func limitTrades(trades []repository.Trade, limit int) []repository.Trade {
-	if len(trades) > limit {
-		return trades[:limit]
+func limitUpdates(updates []repository.PulseUpdate, limit int) []repository.PulseUpdate {
+	if len(updates) > limit {
+		return updates[:limit]
 	}
-	return trades
+	return updates
+}
+
+func formatInterval(interval string) string {
+	switch interval {
+	case "30m":
+		return "Every 30 minutes"
+	case "hourly":
+		return "Hourly"
+	case "6h":
+		return "Every 6 hours"
+	case "daily":
+		return "Daily"
+	default:
+		return interval
+	}
 }

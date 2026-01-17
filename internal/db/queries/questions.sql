@@ -1,6 +1,6 @@
 -- name: CreateQuestion :one
-INSERT INTO questions (workspace_id, title, description, resolution_deadline, liquidity_param, created_by, mode)
-VALUES ($1, $2, $3, $4, $5, $6, $7)
+INSERT INTO questions (workspace_id, title, description, resolution_deadline, created_by, update_interval)
+VALUES ($1, $2, $3, $4, $5, $6)
 RETURNING *;
 
 -- name: GetQuestionByID :one
@@ -15,12 +15,6 @@ ORDER BY created_at DESC;
 SELECT * FROM questions
 WHERE workspace_id = $1 AND status = $2
 ORDER BY created_at DESC;
-
--- name: UpdateQuestionShares :one
-UPDATE questions
-SET yes_shares = $2, no_shares = $3
-WHERE id = $1
-RETURNING *;
 
 -- name: ResolveQuestion :one
 UPDATE questions
@@ -60,9 +54,9 @@ ORDER BY
          ELSE 2 END,
     q.created_at DESC;
 
--- name: ListOpenPulseQuestions :many
+-- name: ListOpenQuestions :many
 SELECT * FROM questions
-WHERE mode = 'pulse' AND status = 'open'
+WHERE status = 'open'
 ORDER BY created_at ASC;
 
 -- name: UpdateQuestionProbability :one

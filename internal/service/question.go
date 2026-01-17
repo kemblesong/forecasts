@@ -3,8 +3,6 @@ package service
 import (
 	"context"
 	"errors"
-	"math"
-	"math/big"
 	"strings"
 	"time"
 
@@ -17,10 +15,6 @@ var (
 	ErrDescriptionRequired = errors.New("description is required")
 	ErrDeadlineRequired    = errors.New("resolution deadline is required")
 	ErrDeadlineInPast      = errors.New("resolution deadline must be in the future")
-)
-
-const (
-	DefaultLiquidityParam = 100 // Fixed for MVP per PRD
 )
 
 type QuestionService struct {
@@ -39,6 +33,7 @@ func (s *QuestionService) CreateQuestion(
 	title string,
 	description string,
 	resolutionDeadline time.Time,
+	updateInterval string,
 ) (*repository.Question, error) {
 	// Validation
 	title = strings.TrimSpace(title)
@@ -59,9 +54,11 @@ func (s *QuestionService) CreateQuestion(
 		return nil, ErrDeadlineInPast
 	}
 
-	// Create with LMSR defaults: yes_shares=0, no_shares=0, liquidity_param=100
-	// The database defaults handle yes_shares and no_shares
-	// Default to market mode for now (UI doesn't support pulse mode selection yet)
+	// Default update interval if not provided
+	if updateInterval == "" {
+		updateInterval = "hourly"
+	}
+
 	question, err := s.queries.CreateQuestion(ctx, repository.CreateQuestionParams{
 		WorkspaceID: workspaceID,
 		Title:       title,
@@ -70,14 +67,8 @@ func (s *QuestionService) CreateQuestion(
 			Time:  resolutionDeadline,
 			Valid: true,
 		},
-		LiquidityParam: pgtype.Numeric{
-			Int:   big.NewInt(DefaultLiquidityParam),
-			Exp:   0,
-			NaN:   false,
-			Valid: true,
-		},
-		CreatedBy: createdBy,
-		Mode:      "market",
+		CreatedBy:      createdBy,
+		UpdateInterval: pgtype.Text{String: updateInterval, Valid: true},
 	})
 	if err != nil {
 		return nil, err
@@ -103,29 +94,14 @@ func (s *QuestionService) GetQuestionByID(ctx context.Context, questionID pgtype
 	return &question, nil
 }
 
-// QuestionWithPrice extends a question with calculated LMSR prices and creator name
-type QuestionWithPrice struct {
+// QuestionWithProbability extends a question with creator name
+type QuestionWithProbability struct {
 	repository.ListLiveQuestionsRow
-	YesPrice float64
-	NoPrice  float64
 }
 
-// ResolvedQuestionWithPrice extends a resolved question with calculated prices and creator name
-type ResolvedQuestionWithPrice struct {
+// ResolvedQuestionWithProbability extends a resolved question with creator name
+type ResolvedQuestionWithProbability struct {
 	repository.ListResolvedQuestionsRow
-	YesPrice float64
-	NoPrice  float64
-}
-
-// CalculateYesPrice computes YES probability using LMSR formula
-// P(yes) = e^(q_yes/b) / (e^(q_yes/b) + e^(q_no/b))
-func CalculateYesPrice(yesShares, noShares, liquidityParam float64) float64 {
-	if liquidityParam == 0 {
-		return 0.5
-	}
-	expYes := math.Exp(yesShares / liquidityParam)
-	expNo := math.Exp(noShares / liquidityParam)
-	return expYes / (expYes + expNo)
 }
 
 // numericToFloat64 converts pgtype.Numeric to float64
@@ -140,32 +116,24 @@ func numericToFloat64(n pgtype.Numeric) float64 {
 	return f.Float64
 }
 
-// ListLiveQuestions returns open and closed questions with calculated prices
-func (s *QuestionService) ListLiveQuestions(ctx context.Context, workspaceID pgtype.UUID) ([]QuestionWithPrice, error) {
+// ListLiveQuestions returns open and closed questions with probabilities
+func (s *QuestionService) ListLiveQuestions(ctx context.Context, workspaceID pgtype.UUID) ([]QuestionWithProbability, error) {
 	rows, err := s.queries.ListLiveQuestions(ctx, workspaceID)
 	if err != nil {
 		return nil, err
 	}
 
-	results := make([]QuestionWithPrice, len(rows))
+	results := make([]QuestionWithProbability, len(rows))
 	for i, row := range rows {
-		yesShares := numericToFloat64(row.YesShares)
-		noShares := numericToFloat64(row.NoShares)
-		b := numericToFloat64(row.LiquidityParam)
-
-		yesPrice := CalculateYesPrice(yesShares, noShares, b)
-
-		results[i] = QuestionWithPrice{
+		results[i] = QuestionWithProbability{
 			ListLiveQuestionsRow: row,
-			YesPrice:             yesPrice,
-			NoPrice:              1 - yesPrice,
 		}
 	}
 	return results, nil
 }
 
-// ListResolvedQuestions returns recently resolved questions with calculated prices
-func (s *QuestionService) ListResolvedQuestions(ctx context.Context, workspaceID pgtype.UUID, limit int32) ([]ResolvedQuestionWithPrice, error) {
+// ListResolvedQuestions returns recently resolved questions
+func (s *QuestionService) ListResolvedQuestions(ctx context.Context, workspaceID pgtype.UUID, limit int32) ([]ResolvedQuestionWithProbability, error) {
 	rows, err := s.queries.ListResolvedQuestions(ctx, repository.ListResolvedQuestionsParams{
 		WorkspaceID: workspaceID,
 		Limit:       limit,
@@ -174,49 +142,31 @@ func (s *QuestionService) ListResolvedQuestions(ctx context.Context, workspaceID
 		return nil, err
 	}
 
-	results := make([]ResolvedQuestionWithPrice, len(rows))
+	results := make([]ResolvedQuestionWithProbability, len(rows))
 	for i, row := range rows {
-		yesShares := numericToFloat64(row.YesShares)
-		noShares := numericToFloat64(row.NoShares)
-		b := numericToFloat64(row.LiquidityParam)
-
-		yesPrice := CalculateYesPrice(yesShares, noShares, b)
-
-		results[i] = ResolvedQuestionWithPrice{
+		results[i] = ResolvedQuestionWithProbability{
 			ListResolvedQuestionsRow: row,
-			YesPrice:                 yesPrice,
-			NoPrice:                  1 - yesPrice,
 		}
 	}
 	return results, nil
 }
 
-// MyQuestionWithPrice extends a question with calculated prices for the My Questions page
-type MyQuestionWithPrice struct {
+// MyQuestionWithProbability extends a question for the My Questions page
+type MyQuestionWithProbability struct {
 	repository.ListQuestionsByCreatorRow
-	YesPrice float64
-	NoPrice  float64
 }
 
-// ListQuestionsByCreator returns all questions created by a user with calculated prices
-func (s *QuestionService) ListQuestionsByCreator(ctx context.Context, userID pgtype.UUID) ([]MyQuestionWithPrice, error) {
+// ListQuestionsByCreator returns all questions created by a user
+func (s *QuestionService) ListQuestionsByCreator(ctx context.Context, userID pgtype.UUID) ([]MyQuestionWithProbability, error) {
 	rows, err := s.queries.ListQuestionsByCreator(ctx, userID)
 	if err != nil {
 		return nil, err
 	}
 
-	results := make([]MyQuestionWithPrice, len(rows))
+	results := make([]MyQuestionWithProbability, len(rows))
 	for i, row := range rows {
-		yesShares := numericToFloat64(row.YesShares)
-		noShares := numericToFloat64(row.NoShares)
-		b := numericToFloat64(row.LiquidityParam)
-
-		yesPrice := CalculateYesPrice(yesShares, noShares, b)
-
-		results[i] = MyQuestionWithPrice{
+		results[i] = MyQuestionWithProbability{
 			ListQuestionsByCreatorRow: row,
-			YesPrice:                  yesPrice,
-			NoPrice:                   1 - yesPrice,
 		}
 	}
 	return results, nil

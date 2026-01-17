@@ -1,10 +1,7 @@
 package layouts
 
 import (
-	"fmt"
-
 	"github.com/kemblesong/forecasts/internal/repository"
-	"github.com/kemblesong/forecasts/templates/components"
 )
 
 // RootPage is the root HTML layout wrapper.
@@ -14,7 +11,7 @@ templ RootPage() {
 		<head>
 			<meta charset="utf-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1"/>
-			<title>Forecasts - Team Intelligence Platform</title>
+			<title>Forecasts - AI Research Platform</title>
 			<link rel="icon" type="image/x-icon" href="/public/favicon.ico"/>
 			<link rel="icon" type="image/svg+xml" href="/public/favicon.svg"/>
 			<link rel="icon" type="image/png" sizes="96x96" href="/public/favicon-96x96.png"/>
@@ -58,15 +55,11 @@ templ Navbar(user *repository.User) {
 			</a>
 			<a href="/questions/new" class="btn btn-primary btn-sm">New Question</a>
 			<a href="/my-questions" class="btn btn-ghost btn-sm">My Questions</a>
-			<a href="/leaderboard" class="btn btn-ghost btn-sm">Leaderboard</a>
 		</div>
 		<div class="flex-none gap-2">
 			<div class="dropdown dropdown-end">
 				<div tabindex="0" role="button" class="btn btn-ghost">
 					{ user.Name }
-					<span class="ml-2">
-						@components.BadgePrimary(fmt.Sprintf("%d credits", user.CreditBalance))
-					</span>
 				</div>
 				<ul tabindex="0" class="menu menu-sm dropdown-content bg-base-100 rounded-box z-[1] mt-3 w-52 p-2 shadow-sm">
 					<li><a href="/settings">User Settings</a></li>

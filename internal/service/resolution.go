@@ -3,7 +3,6 @@ package service
 import (
 	"context"
 	"errors"
-	"math"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
@@ -16,6 +15,7 @@ var (
 	ErrQuestionNotClosed       = errors.New("question must be closed before resolving")
 	ErrQuestionAlreadyResolved = errors.New("question is already resolved")
 	ErrInvalidOutcome          = errors.New("outcome must be 'yes' or 'no'")
+	ErrQuestionNotFound        = errors.New("question not found")
 )
 
 type ResolutionService struct {
@@ -32,12 +32,10 @@ func NewResolutionService(pool *pgxpool.Pool, q *repository.Queries) *Resolution
 
 // ResolutionResult contains the result of a resolution
 type ResolutionResult struct {
-	Question      repository.Question
-	PayoutsIssued int
-	TotalPayout   int32
+	Question repository.Question
 }
 
-// ResolveQuestion resolves a question and pays out winning shareholders
+// ResolveQuestion resolves a question (no payouts in research mode)
 func (s *ResolutionService) ResolveQuestion(ctx context.Context, user *repository.User, questionID pgtype.UUID, outcome string) (*ResolutionResult, error) {
 	// Validate outcome
 	if outcome != "yes" && outcome != "no" {
@@ -83,37 +81,6 @@ func (s *ResolutionService) ResolveQuestion(ctx context.Context, user *repositor
 			return err
 		}
 		result.Question = resolvedQuestion
-
-		// 5. Get all positions for this question
-		positions, err := qtx.GetPositionsByQuestion(ctx, questionID)
-		if err != nil {
-			return err
-		}
-
-		// 6. Pay out winning shareholders (1 credit per winning share)
-		for _, pos := range positions {
-			var winningShares float64
-			if outcome == "yes" {
-				winningShares = numericToFloat64(pos.YesShares)
-			} else {
-				winningShares = numericToFloat64(pos.NoShares)
-			}
-
-			if winningShares > 0 {
-				payout := int32(math.Floor(winningShares))
-				if payout > 0 {
-					_, err := qtx.UpdateUserCredits(ctx, repository.UpdateUserCreditsParams{
-						ID:            pos.UserID,
-						CreditBalance: payout,
-					})
-					if err != nil {
-						return err
-					}
-					result.PayoutsIssued++
-					result.TotalPayout += payout
-				}
-			}
-		}
 
 		return nil
 	})

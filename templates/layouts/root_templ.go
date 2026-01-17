@@ -9,10 +9,7 @@ import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
 import (
-	"fmt"
-
 	"github.com/kemblesong/forecasts/internal/repository"
-	"github.com/kemblesong/forecasts/templates/components"
 )
 
 // RootPage is the root HTML layout wrapper.
@@ -37,7 +34,7 @@ func RootPage() templ.Component {
 			templ_7745c5c3_Var1 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!doctype html><html hx-ext=\"response-targets\" data-theme=\"dim\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Forecasts - Team Intelligence Platform</title><link rel=\"icon\" type=\"image/x-icon\" href=\"/public/favicon.ico\"><link rel=\"icon\" type=\"image/svg+xml\" href=\"/public/favicon.svg\"><link rel=\"icon\" type=\"image/png\" sizes=\"96x96\" href=\"/public/favicon-96x96.png\"><link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/public/apple-touch-icon.png\"><link rel=\"manifest\" href=\"/public/site.webmanifest\"><link href=\"/public/main.css\" rel=\"stylesheet\"><script src=\"/public/htmx.min.js\"></script><script src=\"/public/response-targets.js\"></script></head><body class=\"min-h-screen bg-base-200\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<!doctype html><html hx-ext=\"response-targets\" data-theme=\"dim\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>Forecasts - AI Research Platform</title><link rel=\"icon\" type=\"image/x-icon\" href=\"/public/favicon.ico\"><link rel=\"icon\" type=\"image/svg+xml\" href=\"/public/favicon.svg\"><link rel=\"icon\" type=\"image/png\" sizes=\"96x96\" href=\"/public/favicon-96x96.png\"><link rel=\"apple-touch-icon\" sizes=\"180x180\" href=\"/public/apple-touch-icon.png\"><link rel=\"manifest\" href=\"/public/site.webmanifest\"><link href=\"/public/main.css\" rel=\"stylesheet\"><script src=\"/public/htmx.min.js\"></script><script src=\"/public/response-targets.js\"></script></head><body class=\"min-h-screen bg-base-200\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -117,38 +114,30 @@ func Navbar(user *repository.User) templ.Component {
 			templ_7745c5c3_Var3 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<div class=\"navbar bg-base-100 shadow-sm\"><div class=\"flex-1 flex items-center gap-4\"><a href=\"/\" class=\"btn btn-ghost text-xl italic gap-2\"><svg class=\"w-6 h-6 crystal-ball-glow\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"url(#crystalGradient)\" stroke=\"#9333ea\" stroke-width=\"1\"></circle> <ellipse cx=\"9\" cy=\"9\" rx=\"2\" ry=\"1.5\" fill=\"rgba(255,255,255,0.4)\"></ellipse> <defs><radialGradient id=\"crystalGradient\" cx=\"40%\" cy=\"40%\" r=\"60%\"><stop offset=\"0%\" stop-color=\"#c4b5fd\"></stop> <stop offset=\"50%\" stop-color=\"#a78bfa\"></stop> <stop offset=\"100%\" stop-color=\"#7c3aed\"></stop></radialGradient></defs></svg> Forecasts</a> <a href=\"/questions/new\" class=\"btn btn-primary btn-sm\">New Question</a> <a href=\"/my-questions\" class=\"btn btn-ghost btn-sm\">My Questions</a> <a href=\"/leaderboard\" class=\"btn btn-ghost btn-sm\">Leaderboard</a></div><div class=\"flex-none gap-2\"><div class=\"dropdown dropdown-end\"><div tabindex=\"0\" role=\"button\" class=\"btn btn-ghost\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, "<div class=\"navbar bg-base-100 shadow-sm\"><div class=\"flex-1 flex items-center gap-4\"><a href=\"/\" class=\"btn btn-ghost text-xl italic gap-2\"><svg class=\"w-6 h-6 crystal-ball-glow\" viewBox=\"0 0 24 24\" fill=\"none\" xmlns=\"http://www.w3.org/2000/svg\"><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"url(#crystalGradient)\" stroke=\"#9333ea\" stroke-width=\"1\"></circle> <ellipse cx=\"9\" cy=\"9\" rx=\"2\" ry=\"1.5\" fill=\"rgba(255,255,255,0.4)\"></ellipse> <defs><radialGradient id=\"crystalGradient\" cx=\"40%\" cy=\"40%\" r=\"60%\"><stop offset=\"0%\" stop-color=\"#c4b5fd\"></stop> <stop offset=\"50%\" stop-color=\"#a78bfa\"></stop> <stop offset=\"100%\" stop-color=\"#7c3aed\"></stop></radialGradient></defs></svg> Forecasts</a> <a href=\"/questions/new\" class=\"btn btn-primary btn-sm\">New Question</a> <a href=\"/my-questions\" class=\"btn btn-ghost btn-sm\">My Questions</a></div><div class=\"flex-none gap-2\"><div class=\"dropdown dropdown-end\"><div tabindex=\"0\" role=\"button\" class=\"btn btn-ghost\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		var templ_7745c5c3_Var4 string
 		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(user.Name)
 		if templ_7745c5c3_Err != nil {
-			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layouts/root.templ`, Line: 66, Col: 16}
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `templates/layouts/root.templ`, Line: 62, Col: 16}
 		}
 		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, " <span class=\"ml-2\">")
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = components.BadgePrimary(fmt.Sprintf("%d credits", user.CreditBalance)).Render(ctx, templ_7745c5c3_Buffer)
-		if templ_7745c5c3_Err != nil {
-			return templ_7745c5c3_Err
-		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</span></div><ul tabindex=\"0\" class=\"menu menu-sm dropdown-content bg-base-100 rounded-box z-[1] mt-3 w-52 p-2 shadow-sm\"><li><a href=\"/settings\">User Settings</a></li>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, "</div><ul tabindex=\"0\" class=\"menu menu-sm dropdown-content bg-base-100 rounded-box z-[1] mt-3 w-52 p-2 shadow-sm\"><li><a href=\"/settings\">User Settings</a></li>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
 		if user.Role == "owner" {
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<li><a href=\"/workspace/settings\">Workspace Settings</a></li>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "<li><a href=\"/workspace/settings\">Workspace Settings</a></li>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<li><form method=\"POST\" action=\"/logout\"><button type=\"submit\" class=\"w-full text-left\">Logout</button></form></li></ul></div></div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, "<li><form method=\"POST\" action=\"/logout\"><button type=\"submit\" class=\"w-full text-left\">Logout</button></form></li></ul></div></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -179,7 +168,7 @@ func CenteredCard() templ.Component {
 			templ_7745c5c3_Var5 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "<div class=\"min-h-screen flex items-center justify-center p-4\"><div class=\"card w-full max-w-md bg-base-100 shadow-sm\"><div class=\"card-body\">")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, "<div class=\"min-h-screen flex items-center justify-center p-4\"><div class=\"card w-full max-w-md bg-base-100 shadow-sm\"><div class=\"card-body\">")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -187,7 +176,7 @@ func CenteredCard() templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</div></div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, "</div></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

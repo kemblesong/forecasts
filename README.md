@@ -1,30 +1,46 @@
 # Forecasts
 
-Team intelligence platform that combines crowdsourced forecasts with AI-driven research. Create questions answered by either human trading (Crowd Market) or autonomous AI agents (AI Pulse).
+AI-powered research platform for teams. Create questions and let AI agents continuously research, analyze, and update probability estimates with reasoning and sources.
 
 ## Prerequisites
 
 - Go 1.22+
 - Docker (for PostgreSQL)
 - curl (for downloading CSS tools)
+- OpenAI API key
+- Tavily API key
 
 ## Quick Start
 
 ```bash
 make css-deps  # Download Tailwind CSS + DaisyUI (first time only)
 make setup     # Starts PostgreSQL, runs migrations, generates code, builds CSS
-make run       # Start development server
+make run       # Start web server
+make worker    # Start AI research worker (in separate terminal)
+```
+
+## Environment Variables
+
+Copy `.env.example` to `.env` and configure:
+
+```bash
+# Required for AI research
+OPENAI_API_KEY=sk-...
+TAVILY_API_KEY=tvly-...
+
+# Optional (defaults work for local development)
+DATABASE_URL=postgres://forecasts:forecasts@localhost:5433/forecasts?sslmode=disable
+PORT=8080
 ```
 
 ## Setup (Step by Step)
 
-1. Copy `.env.example` to `.env` (optional - defaults work out of the box)
+1. Copy `.env.example` to `.env` and add your API keys
 
 2. Download CSS dependencies (first time only):
    ```bash
    make css-deps
    ```
-   This downloads the standalone Tailwind CSS v4 binary and DaisyUI v5 plugin.
 
 3. Start the database:
    ```bash
@@ -41,17 +57,28 @@ make run       # Start development server
    make generate
    ```
 
-6. Build CSS (required before first run):
+6. Build CSS:
    ```bash
    make css
    ```
 
-7. Start the dev server:
+7. Start the web server:
    ```bash
    make run
    ```
 
-For active CSS development, run `make css-watch` in a separate terminal to rebuild CSS on changes.
+8. Start the AI worker (in a separate terminal):
+   ```bash
+   make worker
+   ```
+
+## How It Works
+
+1. **Create a Question** - Ask any yes/no question (e.g., "Will Competitor X launch their SDK in Q1?")
+2. **Set Research Frequency** - Choose how often the AI researches (30min, hourly, 6h, daily)
+3. **AI Researches** - The worker searches the web, analyzes findings, and updates probability
+4. **View Timeline** - See probability changes over time with reasoning and source links
+5. **Resolve** - Mark the final outcome when the question resolves
 
 ## Make Commands
 
@@ -60,10 +87,11 @@ Run `make help` to see all available commands:
 | Command | Description |
 |---------|-------------|
 | `make setup` | Complete dev setup (db + migrations + codegen + css) |
-| `make run` | Run the server |
+| `make run` | Run the web server |
+| `make worker` | Run the AI research worker |
 | `make dev` | Run development server with templ hot reload |
 | `make test` | Run tests |
-| `make build` | Build for production |
+| `make build` | Build for production (server + worker) |
 | `make templ-generate` | Generate Go code from .templ files |
 | `make db-up` | Start PostgreSQL container |
 | `make db-down` | Stop PostgreSQL container |
@@ -78,17 +106,26 @@ Run `make help` to see all available commands:
 | `make css` | Build CSS once |
 | `make css-watch` | Watch and rebuild CSS on changes |
 
+## Architecture
+
+```
+cmd/
+  server/     # Web server
+  worker/     # AI research worker (processes questions on schedule)
+internal/
+  service/
+    pulse.go  # AI research logic (Tavily search + OpenAI analysis)
+templates/    # templ HTML templates
+```
+
 ## CSS Toolchain
 
 This project uses **Tailwind CSS v4** with **DaisyUI v5** for styling, without Node.js:
 
-- **Tailwind CSS**: Uses the [standalone CLI](https://tailwindcss.com/blog/standalone-cli) binary (no npm required)
-- **DaisyUI**: Loaded as an ESM plugin via `@plugin` directive in `assets/css/input.css`
+- **Tailwind CSS**: Uses the [standalone CLI](https://tailwindcss.com/blog/standalone-cli) binary
+- **DaisyUI**: Loaded as an ESM plugin via `@plugin` directive
 
-The CSS dependencies are not checked into git. Run `make css-deps` to download them:
-- `./tailwindcss` - Standalone Tailwind v4 binary for your platform
-- `assets/css/daisyui.mjs` - DaisyUI v5 ESM plugin
-- `assets/css/daisyui-theme.mjs` - DaisyUI theme utilities
+Run `make css-deps` to download dependencies (not checked into git).
 
 ## Tech Stack
 
@@ -98,3 +135,4 @@ The CSS dependencies are not checked into git. Run `make css-deps` to download t
 - **Database:** PostgreSQL (pgx driver)
 - **Migrations:** Goose
 - **Query Generation:** sqlc
+- **AI:** OpenAI GPT-4o-mini + Tavily Search API

@@ -8,10 +8,12 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"math/big"
 	"net/http"
 	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/kemblesong/forecasts/internal/repository"
 )
 
@@ -300,3 +302,17 @@ func (s *PulseService) ProcessQuestion(ctx context.Context, question repository.
 	return nil
 }
 
+// float64ToNumeric converts a float64 to pgtype.Numeric
+func float64ToNumeric(f float64) pgtype.Numeric {
+	// Use big.Float for precise conversion
+	bf := big.NewFloat(f)
+	// Scale to 8 decimal places
+	bf.Mul(bf, big.NewFloat(100000000))
+	bi, _ := bf.Int(nil)
+
+	return pgtype.Numeric{
+		Int:   bi,
+		Exp:   -8,
+		Valid: true,
+	}
+}

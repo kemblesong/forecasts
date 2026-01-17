@@ -21,9 +21,9 @@ func (q *Queries) CloseQuestion(ctx context.Context, id pgtype.UUID) error {
 }
 
 const createQuestion = `-- name: CreateQuestion :one
-INSERT INTO questions (workspace_id, title, description, resolution_deadline, liquidity_param, created_by, mode)
-VALUES ($1, $2, $3, $4, $5, $6, $7)
-RETURNING id, workspace_id, title, description, status, resolution_deadline, resolved_outcome, yes_shares, no_shares, liquidity_param, created_by, created_at, resolved_at, resolved_by, mode, current_probability
+INSERT INTO questions (workspace_id, title, description, resolution_deadline, created_by, update_interval)
+VALUES ($1, $2, $3, $4, $5, $6)
+RETURNING id, workspace_id, title, description, status, resolution_deadline, resolved_outcome, created_by, created_at, resolved_at, resolved_by, current_probability, update_interval
 `
 
 type CreateQuestionParams struct {
@@ -31,9 +31,8 @@ type CreateQuestionParams struct {
 	Title              string             `db:"title" json:"title"`
 	Description        pgtype.Text        `db:"description" json:"description"`
 	ResolutionDeadline pgtype.Timestamptz `db:"resolution_deadline" json:"resolution_deadline"`
-	LiquidityParam     pgtype.Numeric     `db:"liquidity_param" json:"liquidity_param"`
 	CreatedBy          pgtype.UUID        `db:"created_by" json:"created_by"`
-	Mode               string             `db:"mode" json:"mode"`
+	UpdateInterval     pgtype.Text        `db:"update_interval" json:"update_interval"`
 }
 
 func (q *Queries) CreateQuestion(ctx context.Context, arg CreateQuestionParams) (Question, error) {
@@ -42,9 +41,8 @@ func (q *Queries) CreateQuestion(ctx context.Context, arg CreateQuestionParams) 
 		arg.Title,
 		arg.Description,
 		arg.ResolutionDeadline,
-		arg.LiquidityParam,
 		arg.CreatedBy,
-		arg.Mode,
+		arg.UpdateInterval,
 	)
 	var i Question
 	err := row.Scan(
@@ -55,21 +53,18 @@ func (q *Queries) CreateQuestion(ctx context.Context, arg CreateQuestionParams) 
 		&i.Status,
 		&i.ResolutionDeadline,
 		&i.ResolvedOutcome,
-		&i.YesShares,
-		&i.NoShares,
-		&i.LiquidityParam,
 		&i.CreatedBy,
 		&i.CreatedAt,
 		&i.ResolvedAt,
 		&i.ResolvedBy,
-		&i.Mode,
 		&i.CurrentProbability,
+		&i.UpdateInterval,
 	)
 	return i, err
 }
 
 const getQuestionByID = `-- name: GetQuestionByID :one
-SELECT id, workspace_id, title, description, status, resolution_deadline, resolved_outcome, yes_shares, no_shares, liquidity_param, created_by, created_at, resolved_at, resolved_by, mode, current_probability FROM questions WHERE id = $1
+SELECT id, workspace_id, title, description, status, resolution_deadline, resolved_outcome, created_by, created_at, resolved_at, resolved_by, current_probability, update_interval FROM questions WHERE id = $1
 `
 
 func (q *Queries) GetQuestionByID(ctx context.Context, id pgtype.UUID) (Question, error) {
@@ -83,21 +78,18 @@ func (q *Queries) GetQuestionByID(ctx context.Context, id pgtype.UUID) (Question
 		&i.Status,
 		&i.ResolutionDeadline,
 		&i.ResolvedOutcome,
-		&i.YesShares,
-		&i.NoShares,
-		&i.LiquidityParam,
 		&i.CreatedBy,
 		&i.CreatedAt,
 		&i.ResolvedAt,
 		&i.ResolvedBy,
-		&i.Mode,
 		&i.CurrentProbability,
+		&i.UpdateInterval,
 	)
 	return i, err
 }
 
 const listLiveQuestions = `-- name: ListLiveQuestions :many
-SELECT q.id, q.workspace_id, q.title, q.description, q.status, q.resolution_deadline, q.resolved_outcome, q.yes_shares, q.no_shares, q.liquidity_param, q.created_by, q.created_at, q.resolved_at, q.resolved_by, q.mode, q.current_probability, u.name as creator_name
+SELECT q.id, q.workspace_id, q.title, q.description, q.status, q.resolution_deadline, q.resolved_outcome, q.created_by, q.created_at, q.resolved_at, q.resolved_by, q.current_probability, q.update_interval, u.name as creator_name
 FROM questions q
 JOIN users u ON q.created_by = u.id
 WHERE q.workspace_id = $1 AND q.status IN ('open', 'closed')
@@ -112,15 +104,12 @@ type ListLiveQuestionsRow struct {
 	Status             string             `db:"status" json:"status"`
 	ResolutionDeadline pgtype.Timestamptz `db:"resolution_deadline" json:"resolution_deadline"`
 	ResolvedOutcome    pgtype.Text        `db:"resolved_outcome" json:"resolved_outcome"`
-	YesShares          pgtype.Numeric     `db:"yes_shares" json:"yes_shares"`
-	NoShares           pgtype.Numeric     `db:"no_shares" json:"no_shares"`
-	LiquidityParam     pgtype.Numeric     `db:"liquidity_param" json:"liquidity_param"`
 	CreatedBy          pgtype.UUID        `db:"created_by" json:"created_by"`
 	CreatedAt          pgtype.Timestamptz `db:"created_at" json:"created_at"`
 	ResolvedAt         pgtype.Timestamptz `db:"resolved_at" json:"resolved_at"`
 	ResolvedBy         pgtype.UUID        `db:"resolved_by" json:"resolved_by"`
-	Mode               string             `db:"mode" json:"mode"`
 	CurrentProbability pgtype.Numeric     `db:"current_probability" json:"current_probability"`
+	UpdateInterval     pgtype.Text        `db:"update_interval" json:"update_interval"`
 	CreatorName        string             `db:"creator_name" json:"creator_name"`
 }
 
@@ -141,15 +130,12 @@ func (q *Queries) ListLiveQuestions(ctx context.Context, workspaceID pgtype.UUID
 			&i.Status,
 			&i.ResolutionDeadline,
 			&i.ResolvedOutcome,
-			&i.YesShares,
-			&i.NoShares,
-			&i.LiquidityParam,
 			&i.CreatedBy,
 			&i.CreatedAt,
 			&i.ResolvedAt,
 			&i.ResolvedBy,
-			&i.Mode,
 			&i.CurrentProbability,
+			&i.UpdateInterval,
 			&i.CreatorName,
 		); err != nil {
 			return nil, err
@@ -162,14 +148,14 @@ func (q *Queries) ListLiveQuestions(ctx context.Context, workspaceID pgtype.UUID
 	return items, nil
 }
 
-const listOpenPulseQuestions = `-- name: ListOpenPulseQuestions :many
-SELECT id, workspace_id, title, description, status, resolution_deadline, resolved_outcome, yes_shares, no_shares, liquidity_param, created_by, created_at, resolved_at, resolved_by, mode, current_probability FROM questions
-WHERE mode = 'pulse' AND status = 'open'
+const listOpenQuestions = `-- name: ListOpenQuestions :many
+SELECT id, workspace_id, title, description, status, resolution_deadline, resolved_outcome, created_by, created_at, resolved_at, resolved_by, current_probability, update_interval FROM questions
+WHERE status = 'open'
 ORDER BY created_at ASC
 `
 
-func (q *Queries) ListOpenPulseQuestions(ctx context.Context) ([]Question, error) {
-	rows, err := q.db.Query(ctx, listOpenPulseQuestions)
+func (q *Queries) ListOpenQuestions(ctx context.Context) ([]Question, error) {
+	rows, err := q.db.Query(ctx, listOpenQuestions)
 	if err != nil {
 		return nil, err
 	}
@@ -185,15 +171,12 @@ func (q *Queries) ListOpenPulseQuestions(ctx context.Context) ([]Question, error
 			&i.Status,
 			&i.ResolutionDeadline,
 			&i.ResolvedOutcome,
-			&i.YesShares,
-			&i.NoShares,
-			&i.LiquidityParam,
 			&i.CreatedBy,
 			&i.CreatedAt,
 			&i.ResolvedAt,
 			&i.ResolvedBy,
-			&i.Mode,
 			&i.CurrentProbability,
+			&i.UpdateInterval,
 		); err != nil {
 			return nil, err
 		}
@@ -206,7 +189,7 @@ func (q *Queries) ListOpenPulseQuestions(ctx context.Context) ([]Question, error
 }
 
 const listQuestionsByCreator = `-- name: ListQuestionsByCreator :many
-SELECT q.id, q.workspace_id, q.title, q.description, q.status, q.resolution_deadline, q.resolved_outcome, q.yes_shares, q.no_shares, q.liquidity_param, q.created_by, q.created_at, q.resolved_at, q.resolved_by, q.mode, q.current_probability, u.name as creator_name
+SELECT q.id, q.workspace_id, q.title, q.description, q.status, q.resolution_deadline, q.resolved_outcome, q.created_by, q.created_at, q.resolved_at, q.resolved_by, q.current_probability, q.update_interval, u.name as creator_name
 FROM questions q
 JOIN users u ON q.created_by = u.id
 WHERE q.created_by = $1
@@ -225,15 +208,12 @@ type ListQuestionsByCreatorRow struct {
 	Status             string             `db:"status" json:"status"`
 	ResolutionDeadline pgtype.Timestamptz `db:"resolution_deadline" json:"resolution_deadline"`
 	ResolvedOutcome    pgtype.Text        `db:"resolved_outcome" json:"resolved_outcome"`
-	YesShares          pgtype.Numeric     `db:"yes_shares" json:"yes_shares"`
-	NoShares           pgtype.Numeric     `db:"no_shares" json:"no_shares"`
-	LiquidityParam     pgtype.Numeric     `db:"liquidity_param" json:"liquidity_param"`
 	CreatedBy          pgtype.UUID        `db:"created_by" json:"created_by"`
 	CreatedAt          pgtype.Timestamptz `db:"created_at" json:"created_at"`
 	ResolvedAt         pgtype.Timestamptz `db:"resolved_at" json:"resolved_at"`
 	ResolvedBy         pgtype.UUID        `db:"resolved_by" json:"resolved_by"`
-	Mode               string             `db:"mode" json:"mode"`
 	CurrentProbability pgtype.Numeric     `db:"current_probability" json:"current_probability"`
+	UpdateInterval     pgtype.Text        `db:"update_interval" json:"update_interval"`
 	CreatorName        string             `db:"creator_name" json:"creator_name"`
 }
 
@@ -254,15 +234,12 @@ func (q *Queries) ListQuestionsByCreator(ctx context.Context, createdBy pgtype.U
 			&i.Status,
 			&i.ResolutionDeadline,
 			&i.ResolvedOutcome,
-			&i.YesShares,
-			&i.NoShares,
-			&i.LiquidityParam,
 			&i.CreatedBy,
 			&i.CreatedAt,
 			&i.ResolvedAt,
 			&i.ResolvedBy,
-			&i.Mode,
 			&i.CurrentProbability,
+			&i.UpdateInterval,
 			&i.CreatorName,
 		); err != nil {
 			return nil, err
@@ -276,7 +253,7 @@ func (q *Queries) ListQuestionsByCreator(ctx context.Context, createdBy pgtype.U
 }
 
 const listQuestionsByStatus = `-- name: ListQuestionsByStatus :many
-SELECT id, workspace_id, title, description, status, resolution_deadline, resolved_outcome, yes_shares, no_shares, liquidity_param, created_by, created_at, resolved_at, resolved_by, mode, current_probability FROM questions
+SELECT id, workspace_id, title, description, status, resolution_deadline, resolved_outcome, created_by, created_at, resolved_at, resolved_by, current_probability, update_interval FROM questions
 WHERE workspace_id = $1 AND status = $2
 ORDER BY created_at DESC
 `
@@ -303,15 +280,12 @@ func (q *Queries) ListQuestionsByStatus(ctx context.Context, arg ListQuestionsBy
 			&i.Status,
 			&i.ResolutionDeadline,
 			&i.ResolvedOutcome,
-			&i.YesShares,
-			&i.NoShares,
-			&i.LiquidityParam,
 			&i.CreatedBy,
 			&i.CreatedAt,
 			&i.ResolvedAt,
 			&i.ResolvedBy,
-			&i.Mode,
 			&i.CurrentProbability,
+			&i.UpdateInterval,
 		); err != nil {
 			return nil, err
 		}
@@ -324,7 +298,7 @@ func (q *Queries) ListQuestionsByStatus(ctx context.Context, arg ListQuestionsBy
 }
 
 const listQuestionsByWorkspace = `-- name: ListQuestionsByWorkspace :many
-SELECT id, workspace_id, title, description, status, resolution_deadline, resolved_outcome, yes_shares, no_shares, liquidity_param, created_by, created_at, resolved_at, resolved_by, mode, current_probability FROM questions
+SELECT id, workspace_id, title, description, status, resolution_deadline, resolved_outcome, created_by, created_at, resolved_at, resolved_by, current_probability, update_interval FROM questions
 WHERE workspace_id = $1
 ORDER BY created_at DESC
 `
@@ -346,15 +320,12 @@ func (q *Queries) ListQuestionsByWorkspace(ctx context.Context, workspaceID pgty
 			&i.Status,
 			&i.ResolutionDeadline,
 			&i.ResolvedOutcome,
-			&i.YesShares,
-			&i.NoShares,
-			&i.LiquidityParam,
 			&i.CreatedBy,
 			&i.CreatedAt,
 			&i.ResolvedAt,
 			&i.ResolvedBy,
-			&i.Mode,
 			&i.CurrentProbability,
+			&i.UpdateInterval,
 		); err != nil {
 			return nil, err
 		}
@@ -367,7 +338,7 @@ func (q *Queries) ListQuestionsByWorkspace(ctx context.Context, workspaceID pgty
 }
 
 const listResolvedQuestions = `-- name: ListResolvedQuestions :many
-SELECT q.id, q.workspace_id, q.title, q.description, q.status, q.resolution_deadline, q.resolved_outcome, q.yes_shares, q.no_shares, q.liquidity_param, q.created_by, q.created_at, q.resolved_at, q.resolved_by, q.mode, q.current_probability, u.name as creator_name
+SELECT q.id, q.workspace_id, q.title, q.description, q.status, q.resolution_deadline, q.resolved_outcome, q.created_by, q.created_at, q.resolved_at, q.resolved_by, q.current_probability, q.update_interval, u.name as creator_name
 FROM questions q
 JOIN users u ON q.created_by = u.id
 WHERE q.workspace_id = $1 AND q.status = 'resolved'
@@ -388,15 +359,12 @@ type ListResolvedQuestionsRow struct {
 	Status             string             `db:"status" json:"status"`
 	ResolutionDeadline pgtype.Timestamptz `db:"resolution_deadline" json:"resolution_deadline"`
 	ResolvedOutcome    pgtype.Text        `db:"resolved_outcome" json:"resolved_outcome"`
-	YesShares          pgtype.Numeric     `db:"yes_shares" json:"yes_shares"`
-	NoShares           pgtype.Numeric     `db:"no_shares" json:"no_shares"`
-	LiquidityParam     pgtype.Numeric     `db:"liquidity_param" json:"liquidity_param"`
 	CreatedBy          pgtype.UUID        `db:"created_by" json:"created_by"`
 	CreatedAt          pgtype.Timestamptz `db:"created_at" json:"created_at"`
 	ResolvedAt         pgtype.Timestamptz `db:"resolved_at" json:"resolved_at"`
 	ResolvedBy         pgtype.UUID        `db:"resolved_by" json:"resolved_by"`
-	Mode               string             `db:"mode" json:"mode"`
 	CurrentProbability pgtype.Numeric     `db:"current_probability" json:"current_probability"`
+	UpdateInterval     pgtype.Text        `db:"update_interval" json:"update_interval"`
 	CreatorName        string             `db:"creator_name" json:"creator_name"`
 }
 
@@ -417,15 +385,12 @@ func (q *Queries) ListResolvedQuestions(ctx context.Context, arg ListResolvedQue
 			&i.Status,
 			&i.ResolutionDeadline,
 			&i.ResolvedOutcome,
-			&i.YesShares,
-			&i.NoShares,
-			&i.LiquidityParam,
 			&i.CreatedBy,
 			&i.CreatedAt,
 			&i.ResolvedAt,
 			&i.ResolvedBy,
-			&i.Mode,
 			&i.CurrentProbability,
+			&i.UpdateInterval,
 			&i.CreatorName,
 		); err != nil {
 			return nil, err
@@ -456,7 +421,7 @@ const resolveQuestion = `-- name: ResolveQuestion :one
 UPDATE questions
 SET status = 'resolved', resolved_outcome = $2, resolved_at = NOW(), resolved_by = $3
 WHERE id = $1
-RETURNING id, workspace_id, title, description, status, resolution_deadline, resolved_outcome, yes_shares, no_shares, liquidity_param, created_by, created_at, resolved_at, resolved_by, mode, current_probability
+RETURNING id, workspace_id, title, description, status, resolution_deadline, resolved_outcome, created_by, created_at, resolved_at, resolved_by, current_probability, update_interval
 `
 
 type ResolveQuestionParams struct {
@@ -476,15 +441,12 @@ func (q *Queries) ResolveQuestion(ctx context.Context, arg ResolveQuestionParams
 		&i.Status,
 		&i.ResolutionDeadline,
 		&i.ResolvedOutcome,
-		&i.YesShares,
-		&i.NoShares,
-		&i.LiquidityParam,
 		&i.CreatedBy,
 		&i.CreatedAt,
 		&i.ResolvedAt,
 		&i.ResolvedBy,
-		&i.Mode,
 		&i.CurrentProbability,
+		&i.UpdateInterval,
 	)
 	return i, err
 }
@@ -493,7 +455,7 @@ const updateQuestionProbability = `-- name: UpdateQuestionProbability :one
 UPDATE questions
 SET current_probability = $2
 WHERE id = $1
-RETURNING id, workspace_id, title, description, status, resolution_deadline, resolved_outcome, yes_shares, no_shares, liquidity_param, created_by, created_at, resolved_at, resolved_by, mode, current_probability
+RETURNING id, workspace_id, title, description, status, resolution_deadline, resolved_outcome, created_by, created_at, resolved_at, resolved_by, current_probability, update_interval
 `
 
 type UpdateQuestionProbabilityParams struct {
@@ -512,52 +474,12 @@ func (q *Queries) UpdateQuestionProbability(ctx context.Context, arg UpdateQuest
 		&i.Status,
 		&i.ResolutionDeadline,
 		&i.ResolvedOutcome,
-		&i.YesShares,
-		&i.NoShares,
-		&i.LiquidityParam,
 		&i.CreatedBy,
 		&i.CreatedAt,
 		&i.ResolvedAt,
 		&i.ResolvedBy,
-		&i.Mode,
 		&i.CurrentProbability,
-	)
-	return i, err
-}
-
-const updateQuestionShares = `-- name: UpdateQuestionShares :one
-UPDATE questions
-SET yes_shares = $2, no_shares = $3
-WHERE id = $1
-RETURNING id, workspace_id, title, description, status, resolution_deadline, resolved_outcome, yes_shares, no_shares, liquidity_param, created_by, created_at, resolved_at, resolved_by, mode, current_probability
-`
-
-type UpdateQuestionSharesParams struct {
-	ID        pgtype.UUID    `db:"id" json:"id"`
-	YesShares pgtype.Numeric `db:"yes_shares" json:"yes_shares"`
-	NoShares  pgtype.Numeric `db:"no_shares" json:"no_shares"`
-}
-
-func (q *Queries) UpdateQuestionShares(ctx context.Context, arg UpdateQuestionSharesParams) (Question, error) {
-	row := q.db.QueryRow(ctx, updateQuestionShares, arg.ID, arg.YesShares, arg.NoShares)
-	var i Question
-	err := row.Scan(
-		&i.ID,
-		&i.WorkspaceID,
-		&i.Title,
-		&i.Description,
-		&i.Status,
-		&i.ResolutionDeadline,
-		&i.ResolvedOutcome,
-		&i.YesShares,
-		&i.NoShares,
-		&i.LiquidityParam,
-		&i.CreatedBy,
-		&i.CreatedAt,
-		&i.ResolvedAt,
-		&i.ResolvedBy,
-		&i.Mode,
-		&i.CurrentProbability,
+		&i.UpdateInterval,
 	)
 	return i, err
 }

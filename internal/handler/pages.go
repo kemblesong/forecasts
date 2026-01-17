@@ -1,12 +1,10 @@
 package handler
 
 import (
-	"errors"
 	"fmt"
 	"net/http"
 
 	"github.com/go-chi/chi/v5"
-	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgtype"
 	"github.com/kemblesong/forecasts/internal/repository"
 	"github.com/kemblesong/forecasts/internal/service"
@@ -102,12 +100,12 @@ func (h *PageHandler) Index(w http.ResponseWriter, r *http.Request) {
 
 	liveQuestions, err := h.question.ListLiveQuestions(r.Context(), user.WorkspaceID)
 	if err != nil {
-		liveQuestions = []service.QuestionWithPrice{}
+		liveQuestions = []service.QuestionWithProbability{}
 	}
 
 	resolvedQuestions, err := h.question.ListResolvedQuestions(r.Context(), user.WorkspaceID, 10)
 	if err != nil {
-		resolvedQuestions = []service.ResolvedQuestionWithPrice{}
+		resolvedQuestions = []service.ResolvedQuestionWithProbability{}
 	}
 
 	Render(w, r, pages.Index(user, liveQuestions, resolvedQuestions))
@@ -192,41 +190,27 @@ func (h *PageHandler) ViewQuestion(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// Calculate prices
-	yesShares := numericToFloat64(question.YesShares)
-	noShares := numericToFloat64(question.NoShares)
-	b := numericToFloat64(question.LiquidityParam)
-	yesPrice := service.CalculateYesPrice(yesShares, noShares, b)
-	yesPct := int(yesPrice * 100)
+	// Get probability as percentage
+	yesPct := int(numericToFloat64(question.CurrentProbability))
 	noPct := 100 - yesPct
 
-	// Get user's position for this question
-	position, posErr := h.queries.GetPosition(r.Context(), repository.GetPositionParams{
-		UserID:     user.ID,
+	// Get pulse updates for research timeline
+	pulseUpdates, _ := h.queries.ListPulseUpdatesByQuestion(r.Context(), repository.ListPulseUpdatesByQuestionParams{
 		QuestionID: question.ID,
+		Limit:      50,
 	})
-	hasPosition := posErr == nil && !errors.Is(posErr, pgx.ErrNoRows)
-
-	// Get volume
-	volume, _ := h.queries.GetTotalVolumeByQuestion(r.Context(), question.ID)
-
-	// Get trades for timeline
-	trades, _ := h.queries.GetTradesByQuestion(r.Context(), question.ID)
 
 	// Check if user can resolve this question
 	canResolve := h.resolution.CanUserResolve(user, question)
 
 	data := questionpages.ViewData{
-		User:        user,
-		Question:    question,
-		QuestionID:  questionID,
-		YesPct:      yesPct,
-		NoPct:       noPct,
-		HasPosition: hasPosition,
-		Position:    position,
-		Volume:      numericToFloat64(volume),
-		Trades:      trades,
-		CanResolve:  canResolve,
+		User:         user,
+		Question:     question,
+		QuestionID:   questionID,
+		YesPct:       yesPct,
+		NoPct:        noPct,
+		PulseUpdates: pulseUpdates,
+		CanResolve:   canResolve,
 	}
 
 	Render(w, r, questionpages.View(data))
@@ -260,26 +244,8 @@ func (h *PageHandler) MyQuestions(w http.ResponseWriter, r *http.Request) {
 
 	questions, err := h.question.ListQuestionsByCreator(r.Context(), user.ID)
 	if err != nil {
-		questions = []service.MyQuestionWithPrice{}
+		questions = []service.MyQuestionWithProbability{}
 	}
 
 	Render(w, r, questionpages.MyQuestions(user, questions))
-}
-
-// Leaderboard renders the leaderboard page.
-func (h *PageHandler) Leaderboard(w http.ResponseWriter, r *http.Request) {
-	user, ok := h.getAuthenticatedUser(w, r)
-	if !ok {
-		return
-	}
-
-	leaders, err := h.queries.GetLeaderboard(r.Context(), repository.GetLeaderboardParams{
-		WorkspaceID: user.WorkspaceID,
-		Limit:       5,
-	})
-	if err != nil {
-		leaders = []repository.User{}
-	}
-
-	Render(w, r, pages.Leaderboard(user, leaders))
 }

@@ -14,7 +14,7 @@ import (
 const createUser = `-- name: CreateUser :one
 INSERT INTO users (email, name, avatar_url, workspace_id, role, password_hash)
 VALUES ($1, $2, $3, $4, $5, $6)
-RETURNING id, email, name, avatar_url, workspace_id, role, credit_balance, password_hash, created_at
+RETURNING id, email, name, avatar_url, workspace_id, role, password_hash, created_at
 `
 
 type CreateUserParams struct {
@@ -43,7 +43,6 @@ func (q *Queries) CreateUser(ctx context.Context, arg CreateUserParams) (User, e
 		&i.AvatarUrl,
 		&i.WorkspaceID,
 		&i.Role,
-		&i.CreditBalance,
 		&i.PasswordHash,
 		&i.CreatedAt,
 	)
@@ -59,50 +58,8 @@ func (q *Queries) DeleteUser(ctx context.Context, id pgtype.UUID) error {
 	return err
 }
 
-const getLeaderboard = `-- name: GetLeaderboard :many
-SELECT id, email, name, avatar_url, workspace_id, role, credit_balance, password_hash, created_at FROM users
-WHERE workspace_id = $1
-ORDER BY credit_balance DESC
-LIMIT $2
-`
-
-type GetLeaderboardParams struct {
-	WorkspaceID pgtype.UUID `db:"workspace_id" json:"workspace_id"`
-	Limit       int32       `db:"limit" json:"limit"`
-}
-
-func (q *Queries) GetLeaderboard(ctx context.Context, arg GetLeaderboardParams) ([]User, error) {
-	rows, err := q.db.Query(ctx, getLeaderboard, arg.WorkspaceID, arg.Limit)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	items := []User{}
-	for rows.Next() {
-		var i User
-		if err := rows.Scan(
-			&i.ID,
-			&i.Email,
-			&i.Name,
-			&i.AvatarUrl,
-			&i.WorkspaceID,
-			&i.Role,
-			&i.CreditBalance,
-			&i.PasswordHash,
-			&i.CreatedAt,
-		); err != nil {
-			return nil, err
-		}
-		items = append(items, i)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const getUserByEmail = `-- name: GetUserByEmail :one
-SELECT id, email, name, avatar_url, workspace_id, role, credit_balance, password_hash, created_at FROM users WHERE email = $1
+SELECT id, email, name, avatar_url, workspace_id, role, password_hash, created_at FROM users WHERE email = $1
 `
 
 func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error) {
@@ -115,7 +72,6 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 		&i.AvatarUrl,
 		&i.WorkspaceID,
 		&i.Role,
-		&i.CreditBalance,
 		&i.PasswordHash,
 		&i.CreatedAt,
 	)
@@ -123,7 +79,7 @@ func (q *Queries) GetUserByEmail(ctx context.Context, email string) (User, error
 }
 
 const getUserByID = `-- name: GetUserByID :one
-SELECT id, email, name, avatar_url, workspace_id, role, credit_balance, password_hash, created_at FROM users WHERE id = $1
+SELECT id, email, name, avatar_url, workspace_id, role, password_hash, created_at FROM users WHERE id = $1
 `
 
 func (q *Queries) GetUserByID(ctx context.Context, id pgtype.UUID) (User, error) {
@@ -136,7 +92,6 @@ func (q *Queries) GetUserByID(ctx context.Context, id pgtype.UUID) (User, error)
 		&i.AvatarUrl,
 		&i.WorkspaceID,
 		&i.Role,
-		&i.CreditBalance,
 		&i.PasswordHash,
 		&i.CreatedAt,
 	)
@@ -144,7 +99,7 @@ func (q *Queries) GetUserByID(ctx context.Context, id pgtype.UUID) (User, error)
 }
 
 const getUsersByWorkspace = `-- name: GetUsersByWorkspace :many
-SELECT id, email, name, avatar_url, workspace_id, role, credit_balance, password_hash, created_at FROM users WHERE workspace_id = $1 ORDER BY created_at ASC
+SELECT id, email, name, avatar_url, workspace_id, role, password_hash, created_at FROM users WHERE workspace_id = $1 ORDER BY created_at ASC
 `
 
 func (q *Queries) GetUsersByWorkspace(ctx context.Context, workspaceID pgtype.UUID) ([]User, error) {
@@ -163,7 +118,6 @@ func (q *Queries) GetUsersByWorkspace(ctx context.Context, workspaceID pgtype.UU
 			&i.AvatarUrl,
 			&i.WorkspaceID,
 			&i.Role,
-			&i.CreditBalance,
 			&i.PasswordHash,
 			&i.CreatedAt,
 		); err != nil {
@@ -177,36 +131,9 @@ func (q *Queries) GetUsersByWorkspace(ctx context.Context, workspaceID pgtype.UU
 	return items, nil
 }
 
-const updateUserCredits = `-- name: UpdateUserCredits :one
-UPDATE users SET credit_balance = credit_balance + $2 WHERE id = $1
-RETURNING id, email, name, avatar_url, workspace_id, role, credit_balance, password_hash, created_at
-`
-
-type UpdateUserCreditsParams struct {
-	ID            pgtype.UUID `db:"id" json:"id"`
-	CreditBalance int32       `db:"credit_balance" json:"credit_balance"`
-}
-
-func (q *Queries) UpdateUserCredits(ctx context.Context, arg UpdateUserCreditsParams) (User, error) {
-	row := q.db.QueryRow(ctx, updateUserCredits, arg.ID, arg.CreditBalance)
-	var i User
-	err := row.Scan(
-		&i.ID,
-		&i.Email,
-		&i.Name,
-		&i.AvatarUrl,
-		&i.WorkspaceID,
-		&i.Role,
-		&i.CreditBalance,
-		&i.PasswordHash,
-		&i.CreatedAt,
-	)
-	return i, err
-}
-
 const updateUserName = `-- name: UpdateUserName :one
 UPDATE users SET name = $2 WHERE id = $1
-RETURNING id, email, name, avatar_url, workspace_id, role, credit_balance, password_hash, created_at
+RETURNING id, email, name, avatar_url, workspace_id, role, password_hash, created_at
 `
 
 type UpdateUserNameParams struct {
@@ -224,7 +151,6 @@ func (q *Queries) UpdateUserName(ctx context.Context, arg UpdateUserNameParams) 
 		&i.AvatarUrl,
 		&i.WorkspaceID,
 		&i.Role,
-		&i.CreditBalance,
 		&i.PasswordHash,
 		&i.CreatedAt,
 	)
@@ -233,7 +159,7 @@ func (q *Queries) UpdateUserName(ctx context.Context, arg UpdateUserNameParams) 
 
 const updateUserPassword = `-- name: UpdateUserPassword :one
 UPDATE users SET password_hash = $2 WHERE id = $1
-RETURNING id, email, name, avatar_url, workspace_id, role, credit_balance, password_hash, created_at
+RETURNING id, email, name, avatar_url, workspace_id, role, password_hash, created_at
 `
 
 type UpdateUserPasswordParams struct {
@@ -251,7 +177,6 @@ func (q *Queries) UpdateUserPassword(ctx context.Context, arg UpdateUserPassword
 		&i.AvatarUrl,
 		&i.WorkspaceID,
 		&i.Role,
-		&i.CreditBalance,
 		&i.PasswordHash,
 		&i.CreatedAt,
 	)

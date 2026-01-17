@@ -11,7 +11,7 @@ import (
 )
 
 // MyQuestions renders the user's created questions page.
-templ MyQuestions(user *repository.User, questions []service.MyQuestionWithPrice) {
+templ MyQuestions(user *repository.User, questions []service.MyQuestionWithProbability) {
 	@layouts.RootPage() {
 		@layouts.PageWithNavbar(user) {
 			<div class="container mx-auto p-4">
@@ -33,7 +33,7 @@ templ MyQuestions(user *repository.User, questions []service.MyQuestionWithPrice
 }
 
 // myQuestionGrid renders a grid of the user's questions
-templ myQuestionGrid(questions []service.MyQuestionWithPrice) {
+templ myQuestionGrid(questions []service.MyQuestionWithProbability) {
 	<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 		for _, q := range questions {
 			@myQuestionCard(q)
@@ -42,7 +42,7 @@ templ myQuestionGrid(questions []service.MyQuestionWithPrice) {
 }
 
 // myQuestionCard renders a card for a user's question with status indication
-templ myQuestionCard(q service.MyQuestionWithPrice) {
+templ myQuestionCard(q service.MyQuestionWithProbability) {
 	<a
 		href={ templ.SafeURL(fmt.Sprintf("/questions/%s", myQuestionUUID(q.ID))) }
 		class={ "card shadow-sm hover:shadow-md transition-shadow cursor-pointer block",
@@ -52,15 +52,21 @@ templ myQuestionCard(q service.MyQuestionWithPrice) {
 		<div class="card-body">
 			<div class="flex justify-between items-start gap-2 mb-2">
 				<h2 class="card-title text-lg line-clamp-2 flex-1">{ q.Title }</h2>
-				@myQuestionStatusBadge(q.Status, myQuestionGetOutcome(q.ResolvedOutcome))
+				<div class="flex items-center gap-2">
+					if q.Status == "open" {
+						@myLiveIndicator()
+					}
+					@myQuestionStatusBadge(q.Status, myQuestionGetOutcome(q.ResolvedOutcome))
+				</div>
 			</div>
 			if q.Description.Valid && q.Description.String != "" {
 				<p class="text-sm text-base-content/70 line-clamp-2 mb-4">{ q.Description.String }</p>
 			}
-			@components.ProbabilityBar(int(q.YesPrice * 100))
+			{{ yesPct := int(myNumericToFloat64(q.CurrentProbability)) }}
+			@components.ProbabilityBar(yesPct)
 			<div class="flex justify-between mt-2 text-sm font-medium">
-				<span class="text-success">{ fmt.Sprintf("YES %d%%", int(q.YesPrice*100)) }</span>
-				<span class="text-error">{ fmt.Sprintf("NO %d%%", 100-int(q.YesPrice*100)) }</span>
+				<span class="text-success">{ fmt.Sprintf("YES %d%%", yesPct) }</span>
+				<span class="text-error">{ fmt.Sprintf("NO %d%%", 100-yesPct) }</span>
 			</div>
 			// Show action hint for closed questions
 			if q.Status == "closed" {
@@ -73,6 +79,16 @@ templ myQuestionCard(q service.MyQuestionWithPrice) {
 			}
 		</div>
 	</a>
+}
+
+templ myLiveIndicator() {
+	<span class="flex items-center gap-1 text-xs text-success font-medium">
+		<span class="relative flex h-1.5 w-1.5">
+			<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+			<span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-success"></span>
+		</span>
+		Live
+	</span>
 }
 
 templ myQuestionStatusBadge(status string, outcome string) {
@@ -110,4 +126,15 @@ func myQuestionGetOutcome(o pgtype.Text) string {
 		return o.String
 	}
 	return ""
+}
+
+func myNumericToFloat64(n pgtype.Numeric) float64 {
+	if !n.Valid {
+		return 0
+	}
+	f, err := n.Float64Value()
+	if err != nil {
+		return 0
+	}
+	return f.Float64
 }

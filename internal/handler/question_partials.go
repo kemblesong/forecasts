@@ -49,11 +49,17 @@ func (h *QuestionPartialHandler) SubmitCreateQuestion(w http.ResponseWriter, r *
 	title := strings.TrimSpace(r.FormValue("title"))
 	description := strings.TrimSpace(r.FormValue("description"))
 	deadlineStr := r.FormValue("resolution_deadline")
+	updateInterval := r.FormValue("update_interval")
+
+	// Default update interval
+	if updateInterval == "" {
+		updateInterval = "hourly"
+	}
 
 	// Parse deadline
 	deadline, err := time.Parse("2006-01-02T15:04", deadlineStr)
 	if err != nil {
-		Render(w, r, questionspartials.CreateQuestionFormContainer(title, description, deadlineStr, "Invalid deadline format"))
+		Render(w, r, questionspartials.CreateQuestionFormContainer(title, description, deadlineStr, updateInterval, "Invalid deadline format"))
 		return
 	}
 
@@ -65,9 +71,10 @@ func (h *QuestionPartialHandler) SubmitCreateQuestion(w http.ResponseWriter, r *
 		title,
 		description,
 		deadline,
+		updateInterval,
 	)
 	if err != nil {
-		Render(w, r, questionspartials.CreateQuestionFormContainer(title, description, deadlineStr, err.Error()))
+		Render(w, r, questionspartials.CreateQuestionFormContainer(title, description, deadlineStr, updateInterval, err.Error()))
 		return
 	}
 

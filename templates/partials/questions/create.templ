@@ -4,7 +4,7 @@ import "github.com/kemblesong/forecasts/templates/components"
 
 // CreateQuestionForm renders the question creation form.
 // Pass existing values to preserve form state on error.
-templ CreateQuestionForm(title, description, deadline, errorMsg string) {
+templ CreateQuestionForm(title, description, deadline, updateInterval, errorMsg string) {
 	<form
 		class="space-y-4"
 		hx-post="/partials/questions/create"
@@ -17,6 +17,7 @@ templ CreateQuestionForm(title, description, deadline, errorMsg string) {
 		@components.FormField("Question Title", "title", "text", "Will we ship Feature X by March 1?", title, true, nil)
 		@components.TextAreaField("Description", "description", "Include resolution criteria - how will we determine YES or NO?", description, true, nil)
 		@components.FormField("Resolution Deadline", "resolution_deadline", "datetime-local", "", deadline, true, nil)
+		@updateIntervalField(updateInterval)
 		<div class="flex gap-2 pt-4 justify-end">
 			<a href="/" class="btn btn-ghost">Cancel</a>
 			@components.ButtonSubmit("Create Question", "primary", "", nil)
@@ -24,10 +25,27 @@ templ CreateQuestionForm(title, description, deadline, errorMsg string) {
 	</form>
 }
 
+templ updateIntervalField(selected string) {
+	<div class="form-control">
+		<label class="label">
+			<span class="label-text">Research Frequency</span>
+		</label>
+		<select name="update_interval" class="select select-bordered w-full">
+			<option value="30m" selected?={ selected == "30m" }>Every 30 minutes</option>
+			<option value="hourly" selected?={ selected == "hourly" || selected == "" }>Hourly (Recommended)</option>
+			<option value="6h" selected?={ selected == "6h" }>Every 6 hours</option>
+			<option value="daily" selected?={ selected == "daily" }>Daily</option>
+		</select>
+		<label class="label">
+			<span class="label-text-alt text-base-content/60">How often the AI will research and update the probability</span>
+		</label>
+	</div>
+}
+
 // CreateQuestionFormContainer wraps the form with its container div.
 // Use this when returning the form as an HTMX response.
-templ CreateQuestionFormContainer(title, description, deadline, errorMsg string) {
+templ CreateQuestionFormContainer(title, description, deadline, updateInterval, errorMsg string) {
 	<div id="create-question-form-container">
-		@CreateQuestionForm(title, description, deadline, errorMsg)
+		@CreateQuestionForm(title, description, deadline, updateInterval, errorMsg)
 	</div>
 }

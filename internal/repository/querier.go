@@ -15,7 +15,6 @@ type Querier interface {
 	CreatePulseUpdate(ctx context.Context, arg CreatePulseUpdateParams) (PulseUpdate, error)
 	CreateQuestion(ctx context.Context, arg CreateQuestionParams) (Question, error)
 	CreateSession(ctx context.Context, arg CreateSessionParams) (Session, error)
-	CreateTrade(ctx context.Context, arg CreateTradeParams) (Trade, error)
 	CreateUser(ctx context.Context, arg CreateUserParams) (User, error)
 	CreateWorkspace(ctx context.Context, arg CreateWorkspaceParams) (Workspace, error)
 	DeleteExpiredSessions(ctx context.Context) error
@@ -23,15 +22,8 @@ type Querier interface {
 	DeleteUser(ctx context.Context, id pgtype.UUID) error
 	DeleteUserSessions(ctx context.Context, userID pgtype.UUID) error
 	GetLatestPulseUpdate(ctx context.Context, questionID pgtype.UUID) (PulseUpdate, error)
-	GetLeaderboard(ctx context.Context, arg GetLeaderboardParams) ([]User, error)
-	GetPosition(ctx context.Context, arg GetPositionParams) (Position, error)
-	GetPositionsByQuestion(ctx context.Context, questionID pgtype.UUID) ([]Position, error)
-	GetPositionsByUser(ctx context.Context, userID pgtype.UUID) ([]Position, error)
 	GetQuestionByID(ctx context.Context, id pgtype.UUID) (Question, error)
 	GetSessionByToken(ctx context.Context, token string) (Session, error)
-	GetTotalVolumeByQuestion(ctx context.Context, questionID pgtype.UUID) (pgtype.Numeric, error)
-	GetTradesByQuestion(ctx context.Context, questionID pgtype.UUID) ([]Trade, error)
-	GetTradesByUser(ctx context.Context, arg GetTradesByUserParams) ([]Trade, error)
 	GetUserByEmail(ctx context.Context, email string) (User, error)
 	GetUserByID(ctx context.Context, id pgtype.UUID) (User, error)
 	GetUsersByWorkspace(ctx context.Context, workspaceID pgtype.UUID) ([]User, error)
@@ -39,7 +31,7 @@ type Querier interface {
 	GetWorkspaceByInviteCode(ctx context.Context, inviteCode string) (Workspace, error)
 	GetWorkspaceBySlug(ctx context.Context, slug string) (Workspace, error)
 	ListLiveQuestions(ctx context.Context, workspaceID pgtype.UUID) ([]ListLiveQuestionsRow, error)
-	ListOpenPulseQuestions(ctx context.Context) ([]Question, error)
+	ListOpenQuestions(ctx context.Context) ([]Question, error)
 	ListPulseUpdatesByQuestion(ctx context.Context, arg ListPulseUpdatesByQuestionParams) ([]PulseUpdate, error)
 	ListQuestionsByCreator(ctx context.Context, createdBy pgtype.UUID) ([]ListQuestionsByCreatorRow, error)
 	ListQuestionsByStatus(ctx context.Context, arg ListQuestionsByStatusParams) ([]Question, error)
@@ -49,14 +41,11 @@ type Querier interface {
 	ReassignQuestions(ctx context.Context, arg ReassignQuestionsParams) error
 	ResolveQuestion(ctx context.Context, arg ResolveQuestionParams) (Question, error)
 	UpdateQuestionProbability(ctx context.Context, arg UpdateQuestionProbabilityParams) (Question, error)
-	UpdateQuestionShares(ctx context.Context, arg UpdateQuestionSharesParams) (Question, error)
-	UpdateUserCredits(ctx context.Context, arg UpdateUserCreditsParams) (User, error)
 	UpdateUserName(ctx context.Context, arg UpdateUserNameParams) (User, error)
 	UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) (User, error)
 	UpdateWorkspaceInviteCode(ctx context.Context, arg UpdateWorkspaceInviteCodeParams) (Workspace, error)
 	UpdateWorkspaceName(ctx context.Context, arg UpdateWorkspaceNameParams) (Workspace, error)
 	UpdateWorkspaceOwner(ctx context.Context, arg UpdateWorkspaceOwnerParams) error
-	UpsertPosition(ctx context.Context, arg UpsertPositionParams) (Position, error)
 }
 
 var _ Querier = (*Queries)(nil)

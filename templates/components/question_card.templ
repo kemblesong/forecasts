@@ -9,7 +9,7 @@ import (
 )
 
 // QuestionCard renders a clickable question card for the dashboard.
-templ QuestionCard(q service.QuestionWithPrice) {
+templ QuestionCard(q service.QuestionWithProbability) {
 	<a
 		href={ templ.SafeURL(fmt.Sprintf("/questions/%s", uuidToString(q.ID))) }
 		class="card bg-base-100 shadow-sm hover:shadow-md transition-shadow cursor-pointer block"
@@ -18,18 +18,24 @@ templ QuestionCard(q service.QuestionWithPrice) {
 			// Header with title and status
 			<div class="flex justify-between items-start gap-2 mb-2">
 				<h2 class="card-title text-lg line-clamp-2 flex-1">{ q.Title }</h2>
-				@statusBadge(q.Status, "")
+				<div class="flex items-center gap-2">
+					if q.Status == "open" {
+						@liveIndicator()
+					}
+					@statusBadge(q.Status, "")
+				</div>
 			</div>
 			// Description (truncated)
 			if q.Description.Valid && q.Description.String != "" {
 				<p class="text-sm text-base-content/70 line-clamp-2 mb-4">{ q.Description.String }</p>
 			}
-			// Probability bar
-			@ProbabilityBar(int(q.YesPrice * 100))
+			// Probability bar using current_probability
+			{{ yesPct := int(numericToFloat64(q.CurrentProbability)) }}
+			@ProbabilityBar(yesPct)
 			// Prices display
 			<div class="flex justify-between mt-2 text-sm font-medium">
-				<span class="text-success">{ fmt.Sprintf("YES %d%%", int(q.YesPrice*100)) }</span>
-				<span class="text-error">{ fmt.Sprintf("NO %d%%", 100-int(q.YesPrice*100)) }</span>
+				<span class="text-success">{ fmt.Sprintf("YES %d%%", yesPct) }</span>
+				<span class="text-error">{ fmt.Sprintf("NO %d%%", 100-yesPct) }</span>
 			</div>
 			// Footer with metadata
 			<div class="flex justify-between items-center mt-4 text-xs text-base-content/60">
@@ -43,7 +49,7 @@ templ QuestionCard(q service.QuestionWithPrice) {
 }
 
 // ResolvedQuestionCard renders a resolved question card.
-templ ResolvedQuestionCard(q service.ResolvedQuestionWithPrice) {
+templ ResolvedQuestionCard(q service.ResolvedQuestionWithProbability) {
 	<a
 		href={ templ.SafeURL(fmt.Sprintf("/questions/%s", uuidToString(q.ID))) }
 		class="card bg-base-100 shadow-sm hover:shadow-md transition-shadow cursor-pointer block"
@@ -58,12 +64,13 @@ templ ResolvedQuestionCard(q service.ResolvedQuestionWithPrice) {
 			if q.Description.Valid && q.Description.String != "" {
 				<p class="text-sm text-base-content/70 line-clamp-2 mb-4">{ q.Description.String }</p>
 			}
-			// Final probability bar
-			@ProbabilityBar(int(q.YesPrice * 100))
+			// Final probability bar using current_probability
+			{{ yesPct := int(numericToFloat64(q.CurrentProbability)) }}
+			@ProbabilityBar(yesPct)
 			// Final prices display
 			<div class="flex justify-between mt-2 text-sm font-medium">
-				<span class="text-success">{ fmt.Sprintf("YES %d%%", int(q.YesPrice*100)) }</span>
-				<span class="text-error">{ fmt.Sprintf("NO %d%%", 100-int(q.YesPrice*100)) }</span>
+				<span class="text-success">{ fmt.Sprintf("YES %d%%", yesPct) }</span>
+				<span class="text-error">{ fmt.Sprintf("NO %d%%", 100-yesPct) }</span>
 			</div>
 			// Footer with metadata
 			<div class="flex justify-between items-center mt-4 text-xs text-base-content/60">
@@ -76,6 +83,17 @@ templ ResolvedQuestionCard(q service.ResolvedQuestionWithPrice) {
 	</a>
 }
 
+// liveIndicator shows an animated live indicator.
+templ liveIndicator() {
+	<span class="flex items-center gap-1 text-xs text-success font-medium">
+		<span class="relative flex h-1.5 w-1.5">
+			<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-success opacity-75"></span>
+			<span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-success"></span>
+		</span>
+		Live
+	</span>
+}
+
 // ProbabilityBar renders a horizontal bar showing YES/NO split.
 templ ProbabilityBar(yesPct int) {
 	<div class="w-full bg-base-300 rounded-full h-2.5 flex overflow-hidden">
@@ -85,7 +103,7 @@ templ ProbabilityBar(yesPct int) {
 }
 
 // QuestionGrid renders a grid of live question cards.
-templ QuestionGrid(questions []service.QuestionWithPrice) {
+templ QuestionGrid(questions []service.QuestionWithProbability) {
 	<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 		for _, q := range questions {
 			@QuestionCard(q)
@@ -94,7 +112,7 @@ templ QuestionGrid(questions []service.QuestionWithPrice) {
 }
 
 // ResolvedQuestionGrid renders a grid of resolved question cards.
-templ ResolvedQuestionGrid(questions []service.ResolvedQuestionWithPrice) {
+templ ResolvedQuestionGrid(questions []service.ResolvedQuestionWithProbability) {
 	<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 		for _, q := range questions {
 			@ResolvedQuestionCard(q)
@@ -103,7 +121,7 @@ templ ResolvedQuestionGrid(questions []service.ResolvedQuestionWithPrice) {
 }
 
 // QuestionSection renders a section with title and grid for live questions.
-templ QuestionSection(title string, questions []service.QuestionWithPrice, emptyMessage string) {
+templ QuestionSection(title string, questions []service.QuestionWithProbability, emptyMessage string) {
 	<div class="mb-8">
 		<h2 class="text-2xl font-bold mb-4">{ title }</h2>
 		if len(questions) == 0 {
@@ -115,7 +133,7 @@ templ QuestionSection(title string, questions []service.QuestionWithPrice, empty
 }
 
 // ResolvedQuestionSection renders a section with title and grid for resolved questions.
-templ ResolvedQuestionSection(title string, questions []service.ResolvedQuestionWithPrice, emptyMessage string) {
+templ ResolvedQuestionSection(title string, questions []service.ResolvedQuestionWithProbability, emptyMessage string) {
 	<div class="mb-8">
 		<h2 class="text-2xl font-bold mb-4">{ title }</h2>
 		if len(questions) == 0 {
@@ -188,4 +206,16 @@ func uuidToString(u pgtype.UUID) string {
 		b[6], b[7],
 		b[8], b[9],
 		b[10], b[11], b[12], b[13], b[14], b[15])
+}
+
+// numericToFloat64 converts pgtype.Numeric to float64.
+func numericToFloat64(n pgtype.Numeric) float64 {
+	if !n.Valid {
+		return 0
+	}
+	f, err := n.Float64Value()
+	if err != nil {
+		return 0
+	}
+	return f.Float64
 }

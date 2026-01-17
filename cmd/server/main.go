@@ -49,7 +49,6 @@ func main() {
 	authService := service.NewAuthService(queries, cfg.SessionDuration)
 	workspaceService := service.NewWorkspaceService(pool, queries, authService)
 	questionService := service.NewQuestionService(queries)
-	tradeService := service.NewTradeService(pool, queries)
 	resolutionService := service.NewResolutionService(pool, queries)
 
 	appConfig := &service.AppConfig{
@@ -62,7 +61,6 @@ func main() {
 	authHandler := handler.NewAuthHandler(authService, cfg.CookieName)
 	pageHandler := handler.NewPageHandler(authService, workspaceService, questionService, resolutionService, queries, appConfig)
 	authPartialHandler := handler.NewAuthPartialHandler(authService, workspaceService, appConfig)
-	tradePartialHandler := handler.NewTradePartialHandler(authService, tradeService, appConfig)
 	settingsPartialHandler := handler.NewSettingsPartialHandler(authService, workspaceService, appConfig)
 	questionPartialHandler := handler.NewQuestionPartialHandler(authService, questionService, appConfig)
 	resolutionPartialHandler := handler.NewResolutionPartialHandler(authService, resolutionService, questionService, appConfig)
@@ -95,9 +93,6 @@ func main() {
 	r.Get("/settings", pageHandler.Settings)
 	r.Get("/workspace/settings", pageHandler.WorkspaceSettings)
 
-	// Leaderboard
-	r.Get("/leaderboard", pageHandler.Leaderboard)
-
 	// Question pages
 	r.Get("/questions/new", pageHandler.NewQuestion)
 	r.Get("/questions/{id}", pageHandler.ViewQuestion)
@@ -107,14 +102,6 @@ func main() {
 	r.Post("/partials/auth/login", authPartialHandler.SubmitLogin)
 	r.Post("/partials/auth/signup", authPartialHandler.SubmitSignup)
 	r.Post("/partials/auth/join", authPartialHandler.SubmitJoin)
-
-	// Trade partials
-	r.Get("/partials/trades/buy-modal", tradePartialHandler.BuyModal)
-	r.Post("/partials/trades/preview", tradePartialHandler.TradePreview)
-	r.Post("/partials/trades/submit", tradePartialHandler.SubmitTrade)
-	r.Get("/partials/trades/sell-modal", tradePartialHandler.SellModal)
-	r.Post("/partials/trades/sell-preview", tradePartialHandler.SellPreview)
-	r.Post("/partials/trades/submit-sell", tradePartialHandler.SubmitSell)
 
 	// Settings partials
 	r.Post("/partials/settings/profile", settingsPartialHandler.SubmitProfile)

@@ -8,16 +8,6 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
-type Position struct {
-	ID         pgtype.UUID        `db:"id" json:"id"`
-	UserID     pgtype.UUID        `db:"user_id" json:"user_id"`
-	QuestionID pgtype.UUID        `db:"question_id" json:"question_id"`
-	YesShares  pgtype.Numeric     `db:"yes_shares" json:"yes_shares"`
-	NoShares   pgtype.Numeric     `db:"no_shares" json:"no_shares"`
-	TotalCost  pgtype.Numeric     `db:"total_cost" json:"total_cost"`
-	UpdatedAt  pgtype.Timestamptz `db:"updated_at" json:"updated_at"`
-}
-
 type PulseUpdate struct {
 	ID          pgtype.UUID        `db:"id" json:"id"`
 	QuestionID  pgtype.UUID        `db:"question_id" json:"question_id"`
@@ -35,15 +25,12 @@ type Question struct {
 	Status             string             `db:"status" json:"status"`
 	ResolutionDeadline pgtype.Timestamptz `db:"resolution_deadline" json:"resolution_deadline"`
 	ResolvedOutcome    pgtype.Text        `db:"resolved_outcome" json:"resolved_outcome"`
-	YesShares          pgtype.Numeric     `db:"yes_shares" json:"yes_shares"`
-	NoShares           pgtype.Numeric     `db:"no_shares" json:"no_shares"`
-	LiquidityParam     pgtype.Numeric     `db:"liquidity_param" json:"liquidity_param"`
 	CreatedBy          pgtype.UUID        `db:"created_by" json:"created_by"`
 	CreatedAt          pgtype.Timestamptz `db:"created_at" json:"created_at"`
 	ResolvedAt         pgtype.Timestamptz `db:"resolved_at" json:"resolved_at"`
 	ResolvedBy         pgtype.UUID        `db:"resolved_by" json:"resolved_by"`
-	Mode               string             `db:"mode" json:"mode"`
 	CurrentProbability pgtype.Numeric     `db:"current_probability" json:"current_probability"`
+	UpdateInterval     pgtype.Text        `db:"update_interval" json:"update_interval"`
 }
 
 type Session struct {
@@ -54,28 +41,15 @@ type Session struct {
 	CreatedAt pgtype.Timestamptz `db:"created_at" json:"created_at"`
 }
 
-type Trade struct {
-	ID          pgtype.UUID        `db:"id" json:"id"`
-	UserID      pgtype.UUID        `db:"user_id" json:"user_id"`
-	QuestionID  pgtype.UUID        `db:"question_id" json:"question_id"`
-	Side        string             `db:"side" json:"side"`
-	Shares      pgtype.Numeric     `db:"shares" json:"shares"`
-	Cost        pgtype.Numeric     `db:"cost" json:"cost"`
-	PriceBefore pgtype.Numeric     `db:"price_before" json:"price_before"`
-	PriceAfter  pgtype.Numeric     `db:"price_after" json:"price_after"`
-	CreatedAt   pgtype.Timestamptz `db:"created_at" json:"created_at"`
-}
-
 type User struct {
-	ID            pgtype.UUID        `db:"id" json:"id"`
-	Email         string             `db:"email" json:"email"`
-	Name          string             `db:"name" json:"name"`
-	AvatarUrl     pgtype.Text        `db:"avatar_url" json:"avatar_url"`
-	WorkspaceID   pgtype.UUID        `db:"workspace_id" json:"workspace_id"`
-	Role          string             `db:"role" json:"role"`
-	CreditBalance int32              `db:"credit_balance" json:"credit_balance"`
-	PasswordHash  string             `db:"password_hash" json:"password_hash"`
-	CreatedAt     pgtype.Timestamptz `db:"created_at" json:"created_at"`
+	ID           pgtype.UUID        `db:"id" json:"id"`
+	Email        string             `db:"email" json:"email"`
+	Name         string             `db:"name" json:"name"`
+	AvatarUrl    pgtype.Text        `db:"avatar_url" json:"avatar_url"`
+	WorkspaceID  pgtype.UUID        `db:"workspace_id" json:"workspace_id"`
+	Role         string             `db:"role" json:"role"`
+	PasswordHash string             `db:"password_hash" json:"password_hash"`
+	CreatedAt    pgtype.Timestamptz `db:"created_at" json:"created_at"`
 }
 
 type Workspace struct {
