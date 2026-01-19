@@ -174,8 +174,7 @@ Based on all available information, estimate the probability that this question 
 			{"role": "system", "content": systemPrompt},
 			{"role": "user", "content": userPrompt},
 		},
-		"temperature": 0.3,
-		"max_tokens":  500,
+		"max_completion_tokens": 2000,
 	}
 
 	body, err := json.Marshal(payload)
