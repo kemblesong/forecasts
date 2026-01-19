@@ -26,9 +26,9 @@ func Load() (*Config, error) {
 
 	env := getEnv("ENV", "development")
 
-	pulseInterval, err := time.ParseDuration(getEnv("PULSE_INTERVAL", "1h"))
+	pulseInterval, err := time.ParseDuration(getEnv("PULSE_INTERVAL", "10m"))
 	if err != nil {
-		pulseInterval = time.Hour
+		pulseInterval = 10 * time.Minute
 	}
 
 	return &Config{

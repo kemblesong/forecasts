@@ -42,9 +42,9 @@ func NewPulseService(q *repository.Queries, openaiKey, tavilyKey string) *PulseS
 
 // TavilySearchResult represents a single result from Tavily search
 type TavilySearchResult struct {
-	Title   string `json:"title"`
-	URL     string `json:"url"`
-	Content string `json:"content"`
+	Title   string  `json:"title"`
+	URL     string  `json:"url"`
+	Content string  `json:"content"`
 	Score   float64 `json:"score"`
 }
 
@@ -169,7 +169,7 @@ Based on all available information, estimate the probability that this question 
 	)
 
 	payload := map[string]interface{}{
-		"model": "gpt-4o-mini",
+		"model": "gpt-5-nano",
 		"messages": []map[string]string{
 			{"role": "system", "content": systemPrompt},
 			{"role": "user", "content": userPrompt},

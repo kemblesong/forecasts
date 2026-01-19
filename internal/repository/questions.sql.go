@@ -337,6 +337,62 @@ func (q *Queries) ListQuestionsByWorkspace(ctx context.Context, workspaceID pgty
 	return items, nil
 }
 
+const listQuestionsDueForUpdate = `-- name: ListQuestionsDueForUpdate :many
+SELECT q.id, q.workspace_id, q.title, q.description, q.status, q.resolution_deadline, q.resolved_outcome, q.created_by, q.created_at, q.resolved_at, q.resolved_by, q.current_probability, q.update_interval FROM questions q
+LEFT JOIN LATERAL (
+    SELECT created_at FROM pulse_updates
+    WHERE question_id = q.id
+    ORDER BY created_at DESC
+    LIMIT 1
+) lpu ON true
+WHERE q.status = 'open'
+AND (
+    lpu.created_at IS NULL
+    OR NOW() - lpu.created_at >= CASE q.update_interval
+        WHEN '30m' THEN INTERVAL '30 minutes'
+        WHEN 'hourly' THEN INTERVAL '1 hour'
+        WHEN '6h' THEN INTERVAL '6 hours'
+        WHEN 'daily' THEN INTERVAL '1 day'
+        ELSE INTERVAL '1 hour'
+    END
+)
+ORDER BY q.created_at ASC
+`
+
+func (q *Queries) ListQuestionsDueForUpdate(ctx context.Context) ([]Question, error) {
+	rows, err := q.db.Query(ctx, listQuestionsDueForUpdate)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	items := []Question{}
+	for rows.Next() {
+		var i Question
+		if err := rows.Scan(
+			&i.ID,
+			&i.WorkspaceID,
+			&i.Title,
+			&i.Description,
+			&i.Status,
+			&i.ResolutionDeadline,
+			&i.ResolvedOutcome,
+			&i.CreatedBy,
+			&i.CreatedAt,
+			&i.ResolvedAt,
+			&i.ResolvedBy,
+			&i.CurrentProbability,
+			&i.UpdateInterval,
+		); err != nil {
+			return nil, err
+		}
+		items = append(items, i)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}
+
 const listResolvedQuestions = `-- name: ListResolvedQuestions :many
 SELECT q.id, q.workspace_id, q.title, q.description, q.status, q.resolution_deadline, q.resolved_outcome, q.created_by, q.created_at, q.resolved_at, q.resolved_by, q.current_probability, q.update_interval, u.name as creator_name
 FROM questions q

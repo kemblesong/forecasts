@@ -36,6 +36,7 @@ type Querier interface {
 	ListQuestionsByCreator(ctx context.Context, createdBy pgtype.UUID) ([]ListQuestionsByCreatorRow, error)
 	ListQuestionsByStatus(ctx context.Context, arg ListQuestionsByStatusParams) ([]Question, error)
 	ListQuestionsByWorkspace(ctx context.Context, workspaceID pgtype.UUID) ([]Question, error)
+	ListQuestionsDueForUpdate(ctx context.Context) ([]Question, error)
 	ListResolvedQuestions(ctx context.Context, arg ListResolvedQuestionsParams) ([]ListResolvedQuestionsRow, error)
 	ListWorkspaces(ctx context.Context) ([]Workspace, error)
 	ReassignQuestions(ctx context.Context, arg ReassignQuestionsParams) error

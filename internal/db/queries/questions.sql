@@ -64,3 +64,24 @@ UPDATE questions
 SET current_probability = $2
 WHERE id = $1
 RETURNING *;
+
+-- name: ListQuestionsDueForUpdate :many
+SELECT q.* FROM questions q
+LEFT JOIN LATERAL (
+    SELECT created_at FROM pulse_updates
+    WHERE question_id = q.id
+    ORDER BY created_at DESC
+    LIMIT 1
+) lpu ON true
+WHERE q.status = 'open'
+AND (
+    lpu.created_at IS NULL
+    OR NOW() - lpu.created_at >= CASE q.update_interval
+        WHEN '30m' THEN INTERVAL '30 minutes'
+        WHEN 'hourly' THEN INTERVAL '1 hour'
+        WHEN '6h' THEN INTERVAL '6 hours'
+        WHEN 'daily' THEN INTERVAL '1 day'
+        ELSE INTERVAL '1 hour'
+    END
+)
+ORDER BY q.created_at ASC;

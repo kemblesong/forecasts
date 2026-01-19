@@ -54,7 +54,7 @@ func main() {
 	log.Printf("Pulse worker started with interval: %v", cfg.PulseInterval)
 
 	// Run immediately on startup
-	processAllOpenQuestions(ctx, queries, pulseService)
+	processQuestionsDueForUpdate(ctx, queries, pulseService)
 
 	// Then run on ticker
 	ticker := time.NewTicker(cfg.PulseInterval)
@@ -66,26 +66,26 @@ func main() {
 			log.Println("Worker shutting down...")
 			return
 		case <-ticker.C:
-			processAllOpenQuestions(ctx, queries, pulseService)
+			processQuestionsDueForUpdate(ctx, queries, pulseService)
 		}
 	}
 }
 
-func processAllOpenQuestions(ctx context.Context, queries *repository.Queries, pulseService *service.PulseService) {
-	log.Println("Starting pulse update cycle...")
+func processQuestionsDueForUpdate(ctx context.Context, queries *repository.Queries, pulseService *service.PulseService) {
+	log.Println("Checking for questions due for update...")
 
-	questions, err := queries.ListOpenQuestions(ctx)
+	questions, err := queries.ListQuestionsDueForUpdate(ctx)
 	if err != nil {
-		log.Printf("Failed to list open questions: %v", err)
+		log.Printf("Failed to list questions due for update: %v", err)
 		return
 	}
 
 	if len(questions) == 0 {
-		log.Println("No open questions to process")
+		log.Println("No questions due for update")
 		return
 	}
 
-	log.Printf("Found %d open questions to process", len(questions))
+	log.Printf("Found %d questions due for update", len(questions))
 
 	for _, question := range questions {
 		select {
