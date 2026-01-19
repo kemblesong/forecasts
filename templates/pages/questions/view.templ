@@ -19,6 +19,7 @@ type ViewData struct {
 	NoPct        int
 	PulseUpdates []repository.PulseUpdate
 	CanResolve   bool
+	CanClose     bool
 }
 
 // View renders the question detail page with research timeline.
@@ -59,6 +60,10 @@ templ View(data ViewData) {
 						if data.Question.Status == "closed" && data.CanResolve {
 							@resolutionSection(data.QuestionID)
 						}
+						// Close section (only if open and user can close)
+						if data.Question.Status == "open" && data.CanClose {
+							@closeSection(data.QuestionID)
+						}
 						// Research timeline
 						@researchTimeline(data.PulseUpdates, data.Question.Status == "open")
 						// Metadata
@@ -75,6 +80,7 @@ templ View(data ViewData) {
 				</div>
 				// Modal containers for HTMX
 				<div id="resolve-modal-container"></div>
+				<div id="close-modal-container"></div>
 			</div>
 		}
 	}
@@ -137,6 +143,20 @@ templ resolutionSection(questionID string) {
 				"hx-swap":   "innerHTML",
 			})
 		</div>
+	</div>
+}
+
+templ closeSection(questionID string) {
+	<div class="bg-base-200 border border-base-300 rounded-lg p-4 mb-6">
+		<h3 class="font-semibold mb-2">Close Question Early</h3>
+		<p class="text-sm text-base-content/70 mb-4">
+			Stop AI research updates for this question. You can still resolve it after closing.
+		</p>
+		@components.ButtonWarning("Close Question", "", templ.Attributes{
+			"hx-get":    fmt.Sprintf("/partials/close/modal?question_id=%s", questionID),
+			"hx-target": "#close-modal-container",
+			"hx-swap":   "innerHTML",
+		})
 	</div>
 }
 

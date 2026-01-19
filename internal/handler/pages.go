@@ -203,6 +203,9 @@ func (h *PageHandler) ViewQuestion(w http.ResponseWriter, r *http.Request) {
 	// Check if user can resolve this question
 	canResolve := h.resolution.CanUserResolve(user, question)
 
+	// Check if user can close this question
+	canClose := h.question.CanUserClose(user, question)
+
 	data := questionpages.ViewData{
 		User:         user,
 		Question:     question,
@@ -211,6 +214,7 @@ func (h *PageHandler) ViewQuestion(w http.ResponseWriter, r *http.Request) {
 		NoPct:        noPct,
 		PulseUpdates: pulseUpdates,
 		CanResolve:   canResolve,
+		CanClose:     canClose,
 	}
 
 	Render(w, r, questionpages.View(data))

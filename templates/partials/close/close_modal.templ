@@ -1,0 +1,55 @@
+package close
+
+import (
+	"github.com/kemblesong/forecasts/templates/components"
+)
+
+// CloseModalData contains data for the close modal.
+type CloseModalData struct {
+	QuestionID    string
+	QuestionTitle string
+}
+
+// CloseModal renders the close question confirmation modal.
+templ CloseModal(data CloseModalData) {
+	<div hx-on::load="document.getElementById('close-modal').showModal()">
+		@components.Modal("close-modal") {
+			@components.ModalBox() {
+				@components.ModalTitle("Close Question")
+				<div class="py-4">
+					<p class="mb-2">Are you sure you want to close this question?</p>
+					<p class="font-semibold">{ data.QuestionTitle }</p>
+					<p class="text-sm text-base-content/70 mt-4">
+						This will stop AI research updates. You can still resolve the question after closing.
+					</p>
+				</div>
+				<form hx-post="/partials/close/submit" hx-target="#close-modal-container" hx-swap="innerHTML">
+					<input type="hidden" name="question_id" value={ data.QuestionID }/>
+					@components.ModalAction() {
+						@components.ModalCancelButton("Cancel")
+						@components.ButtonSubmit("Close Question", "warning", "", nil)
+					}
+				</form>
+			}
+			@components.ModalBackdrop()
+		}
+	</div>
+}
+
+// CloseError renders the close error modal.
+templ CloseError(msg string) {
+	<div hx-on::load="document.getElementById('close-modal').showModal()">
+		@components.Modal("close-modal") {
+			@components.ModalBox() {
+				@components.ModalTitle("Close Failed")
+				<div class="py-4">
+					@components.AlertError(msg)
+				</div>
+				@components.ModalAction() {
+					@components.ModalCancelButton("Close")
+				}
+			}
+			@components.ModalBackdrop()
+		}
+	</div>
+}

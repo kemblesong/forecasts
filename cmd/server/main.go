@@ -64,6 +64,7 @@ func main() {
 	settingsPartialHandler := handler.NewSettingsPartialHandler(authService, workspaceService, appConfig)
 	questionPartialHandler := handler.NewQuestionPartialHandler(authService, questionService, appConfig)
 	resolutionPartialHandler := handler.NewResolutionPartialHandler(authService, resolutionService, questionService, appConfig)
+	closePartialHandler := handler.NewClosePartialHandler(authService, questionService, appConfig)
 
 	// Create router
 	r := chi.NewRouter()
@@ -116,6 +117,10 @@ func main() {
 	// Resolution partials
 	r.Get("/partials/resolution/modal", resolutionPartialHandler.ResolveModal)
 	r.Post("/partials/resolution/submit", resolutionPartialHandler.SubmitResolve)
+
+	// Close partials
+	r.Get("/partials/close/modal", closePartialHandler.CloseModal)
+	r.Post("/partials/close/submit", closePartialHandler.SubmitClose)
 
 	// Start server
 	addr := ":" + cfg.Port

@@ -11,10 +11,12 @@ import (
 )
 
 var (
-	ErrTitleRequired       = errors.New("title is required")
-	ErrDescriptionRequired = errors.New("description is required")
-	ErrDeadlineRequired    = errors.New("resolution deadline is required")
-	ErrDeadlineInPast      = errors.New("resolution deadline must be in the future")
+	ErrTitleRequired        = errors.New("title is required")
+	ErrDescriptionRequired  = errors.New("description is required")
+	ErrDeadlineRequired     = errors.New("resolution deadline is required")
+	ErrDeadlineInPast       = errors.New("resolution deadline must be in the future")
+	ErrNotAuthorizedToClose = errors.New("only the creator or workspace owner can close this question")
+	ErrQuestionNotOpen      = errors.New("only open questions can be closed")
 )
 
 type QuestionService struct {
@@ -170,4 +172,32 @@ func (s *QuestionService) ListQuestionsByCreator(ctx context.Context, userID pgt
 		}
 	}
 	return results, nil
+}
+
+// CloseQuestion closes an open question, stopping AI research updates
+func (s *QuestionService) CloseQuestion(ctx context.Context, user *repository.User, questionID pgtype.UUID) error {
+	question, err := s.queries.GetQuestionByID(ctx, questionID)
+	if err != nil {
+		return err
+	}
+
+	if !s.CanUserClose(user, &question) {
+		return ErrNotAuthorizedToClose
+	}
+
+	if question.Status != "open" {
+		return ErrQuestionNotOpen
+	}
+
+	return s.queries.CloseQuestion(ctx, questionID)
+}
+
+// CanUserClose checks if a user can close a specific question
+func (s *QuestionService) CanUserClose(user *repository.User, question *repository.Question) bool {
+	if question.Status != "open" {
+		return false
+	}
+	isCreator := question.CreatedBy == user.ID
+	isOwner := user.Role == "owner"
+	return isCreator || isOwner
 }
