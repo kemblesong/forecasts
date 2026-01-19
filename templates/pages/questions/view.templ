@@ -2,6 +2,8 @@ package questions
 
 import (
 	"fmt"
+	"net/url"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgtype"
@@ -196,25 +198,57 @@ templ researchUpdateItem(update repository.PulseUpdate, hasPrevious bool, allUpd
 		</div>
 		<p class="text-sm mb-2">{ update.Reasoning }</p>
 		if len(update.Sources) > 0 {
-			<div class="flex flex-wrap gap-2">
+			<div class="flex flex-wrap items-center gap-2">
 				for i, source := range update.Sources {
 					if i < 3 {
-						<a
-							href={ templ.SafeURL(source) }
-							target="_blank"
-							rel="noopener noreferrer"
-							class="badge badge-outline badge-sm hover:badge-primary transition-colors"
-						>
-							{ fmt.Sprintf("source %d", i+1) }
-						</a>
+						@sourceLink(source)
 					}
 				}
 				if len(update.Sources) > 3 {
-					<span class="badge badge-ghost badge-sm">{ fmt.Sprintf("+%d more", len(update.Sources)-3) }</span>
+					<div class="dropdown dropdown-end">
+						<div tabindex="0" role="button" class="badge badge-ghost badge-sm cursor-pointer hover:badge-neutral transition-colors">
+							{ fmt.Sprintf("+%d more", len(update.Sources)-3) }
+						</div>
+						<ul tabindex="0" class="dropdown-content menu bg-base-100 rounded-box z-[1] w-64 p-2 shadow-lg border border-base-300">
+							for i, source := range update.Sources {
+								if i >= 3 {
+									<li>
+										<a
+											href={ templ.SafeURL(source) }
+											target="_blank"
+											rel="noopener noreferrer"
+											class="flex items-center gap-2 text-sm"
+										>
+											@externalLinkIcon()
+											<span class="truncate">{ extractDomain(source) }</span>
+										</a>
+									</li>
+								}
+							}
+						</ul>
+					</div>
 				}
 			</div>
 		}
 	</div>
+}
+
+templ sourceLink(source string) {
+	<a
+		href={ templ.SafeURL(source) }
+		target="_blank"
+		rel="noopener noreferrer"
+		class="inline-flex items-center gap-1 badge badge-outline badge-sm hover:badge-primary transition-colors"
+	>
+		@externalLinkIcon()
+		<span>{ extractDomain(source) }</span>
+	</a>
+}
+
+templ externalLinkIcon() {
+	<svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+		<path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+	</svg>
 }
 
 templ probabilityChange(current repository.PulseUpdate, allUpdates []repository.PulseUpdate) {
@@ -300,4 +334,16 @@ func formatInterval(interval string) string {
 	default:
 		return interval
 	}
+}
+
+// extractDomain extracts the domain name from a URL, removing www. prefix
+func extractDomain(rawURL string) string {
+	parsed, err := url.Parse(rawURL)
+	if err != nil {
+		return rawURL
+	}
+	host := parsed.Hostname()
+	// Remove www. prefix for cleaner display
+	host = strings.TrimPrefix(host, "www.")
+	return host
 }

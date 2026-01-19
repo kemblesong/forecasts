@@ -5,6 +5,7 @@
 *.so
 *.dylib
 /forecasts
+bin
 
 # Build output
 /dist/
