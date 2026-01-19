@@ -815,7 +815,7 @@ func externalLinkIcon() templ.Component {
 			templ_7745c5c3_Var29 = templ.NopComponent
 		}
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"size-3 shrink-0\" fill=\"currentColor\" viewBox=\"0 0 12 12\"><path d=\"M6.5 1a.5.5 0 0 0 0 1h2.793L5.146 6.146a.5.5 0 1 0 .708.708L10 2.707V5.5a.5.5 0 0 0 1 0v-4a.5.5 0 0 0-.5-.5h-4zM2 3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7.5a.5.5 0 0 0-1 0V10H2V4h2.5a.5.5 0 0 0 0-1H2z\"></path></svg>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 49, "<svg xmlns=\"http://www.w3.org/2000/svg\" class=\"w-4 h-4 shrink-0\" fill=\"currentColor\" viewBox=\"0 0 12 12\"><path d=\"M6.5 1a.5.5 0 0 0 0 1h2.793L5.146 6.146a.5.5 0 1 0 .708.708L10 2.707V5.5a.5.5 0 0 0 1 0v-4a.5.5 0 0 0-.5-.5h-4zM2 3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7.5a.5.5 0 0 0-1 0V10H2V4h2.5a.5.5 0 0 0 0-1H2z\"></path></svg>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
