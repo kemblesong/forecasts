@@ -17,6 +17,7 @@ type Config struct {
 
 	// Pulse worker config
 	OpenAIAPIKey  string
+	OpenAIModel   string
 	TavilyAPIKey  string
 	PulseInterval time.Duration
 }
@@ -40,6 +41,7 @@ func Load() (*Config, error) {
 		Port:            getEnv("PORT", "8080"),
 
 		OpenAIAPIKey:  getEnv("OPENAI_API_KEY", ""),
+		OpenAIModel:   getEnv("OPENAI_MODEL", "gpt-6-luna"),
 		TavilyAPIKey:  getEnv("TAVILY_API_KEY", ""),
 		PulseInterval: pulseInterval,
 	}, nil

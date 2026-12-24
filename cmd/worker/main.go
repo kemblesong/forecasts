@@ -49,9 +49,9 @@ func main() {
 	defer pool.Close()
 
 	queries := repository.New(pool)
-	pulseService := service.NewPulseService(queries, cfg.OpenAIAPIKey, cfg.TavilyAPIKey)
+	pulseService := service.NewPulseService(queries, cfg.OpenAIAPIKey, cfg.OpenAIModel, cfg.TavilyAPIKey)
 
-	log.Printf("Pulse worker started with interval: %v", cfg.PulseInterval)
+	log.Printf("Pulse worker started with interval: %v, model: %s", cfg.PulseInterval, cfg.OpenAIModel)
 
 	// Run immediately on startup
 	processQuestionsDueForUpdate(ctx, queries, pulseService)

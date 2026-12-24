@@ -340,7 +340,7 @@ The AI is instructed to:
 ### AI Integration
 
 - **Search:** Tavily API for clean, LLM-ready web data
-- **Analysis:** OpenAI GPT-4o-mini for probability inference
+- **Analysis:** OpenAI `gpt-6-luna` (set with `OPENAI_MODEL`) for probability inference
 - **Rate Limiting:** 2-second delay between questions to respect API limits
 
 ### Frontend

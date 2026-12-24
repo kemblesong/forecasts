@@ -29,6 +29,7 @@ OPENAI_API_KEY=sk-...
 TAVILY_API_KEY=tvly-...
 
 # Optional (defaults work for local development)
+OPENAI_MODEL=gpt-6-luna
 DATABASE_URL=postgres://forecasts:forecasts@localhost:5433/forecasts?sslmode=disable
 PORT=8080
 ```
@@ -135,4 +136,4 @@ Run `make css-deps` to download dependencies (not checked into git).
 - **Database:** PostgreSQL (pgx driver)
 - **Migrations:** Goose
 - **Query Generation:** sqlc
-- **AI:** OpenAI GPT-4o-mini + Tavily Search API
+- **AI:** OpenAI (`gpt-6-luna` by default) + Tavily Search API
