@@ -27,6 +27,7 @@ services:
     environment:
       DATABASE_URL: postgres://forecasts:forecasts@postgres:5432/forecasts?sslmode=disable
       OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_MODEL: ${OPENAI_MODEL:-gpt-6-luna}
       TAVILY_API_KEY: ${TAVILY_API_KEY}
       PULSE_INTERVAL: ${PULSE_INTERVAL:-1h}
     restart: unless-stopped

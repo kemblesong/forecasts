@@ -23,20 +23,22 @@ var (
 )
 
 type PulseService struct {
-	queries    *repository.Queries
-	httpClient *http.Client
-	openaiKey  string
-	tavilyKey  string
+	queries     *repository.Queries
+	httpClient  *http.Client
+	openaiKey   string
+	openaiModel string
+	tavilyKey   string
 }
 
-func NewPulseService(q *repository.Queries, openaiKey, tavilyKey string) *PulseService {
+func NewPulseService(q *repository.Queries, openaiKey, openaiModel, tavilyKey string) *PulseService {
 	return &PulseService{
 		queries: q,
 		httpClient: &http.Client{
 			Timeout: 60 * time.Second,
 		},
-		openaiKey: openaiKey,
-		tavilyKey: tavilyKey,
+		openaiKey:   openaiKey,
+		openaiModel: openaiModel,
+		tavilyKey:   tavilyKey,
 	}
 }
 
@@ -106,12 +108,9 @@ func (s *PulseService) Search(ctx context.Context, query string) (*TavilyRespons
 	return &result, nil
 }
 
-// Analyze calls OpenAI to analyze search results and produce a probability estimate
-func (s *PulseService) Analyze(ctx context.Context, question repository.Question, searchResults *TavilyResponse, previousUpdates []repository.PulseUpdate) (*PulseResult, error) {
-	if s.openaiKey == "" {
-		return nil, ErrMissingAPIKey
-	}
-
+// buildUserPrompt assembles the question, its dates, and the evidence for the model.
+// now is passed in so the model always knows the current date, whatever its training cutoff.
+func buildUserPrompt(question repository.Question, searchResults *TavilyResponse, previousUpdates []repository.PulseUpdate, now time.Time) string {
 	// Build context from search results
 	var searchContext strings.Builder
 	if searchResults != nil && len(searchResults.Results) > 0 {
@@ -131,7 +130,7 @@ func (s *PulseService) Analyze(ctx context.Context, question repository.Question
 		for _, update := range previousUpdates {
 			prob := numericToFloat64(update.Probability)
 			previousContext.WriteString(fmt.Sprintf("- %s: %.0f%% - %s\n",
-				update.CreatedAt.Time.Format("Jan 2, 15:04"),
+				update.CreatedAt.Time.UTC().Format("Jan 2, 2006 15:04"),
 				prob,
 				update.Reasoning))
 		}
@@ -144,6 +143,54 @@ func (s *PulseService) Analyze(ctx context.Context, question repository.Question
 		description = question.Description.String
 	}
 
+	return fmt.Sprintf(`Today's date: %s
+Resolution deadline: %s
+
+Question: %s
+
+Description/Resolution Criteria: %s
+
+%s%s
+
+Based on all available information, estimate the probability that this question resolves YES by the resolution deadline.`,
+		now.UTC().Format("Monday, January 2, 2006"),
+		formatPromptDeadline(question.ResolutionDeadline, now),
+		question.Title,
+		description,
+		searchContext.String(),
+		previousContext.String(),
+	)
+}
+
+// formatPromptDeadline describes the deadline and how far away it is, so the model
+// doesn't have to work out the time remaining.
+func formatPromptDeadline(deadline pgtype.Timestamptz, now time.Time) string {
+	if !deadline.Valid {
+		return "not set"
+	}
+
+	date := deadline.Time.UTC().Format("Monday, January 2, 2006 15:04 MST")
+	remaining := deadline.Time.Sub(now)
+	days := int(remaining.Hours() / 24)
+
+	switch {
+	case remaining <= 0:
+		return date + " (already passed)"
+	case days == 0:
+		return date + " (less than 1 day from now)"
+	case days == 1:
+		return date + " (1 day from now)"
+	default:
+		return fmt.Sprintf("%s (%d days from now)", date, days)
+	}
+}
+
+// Analyze calls OpenAI to analyze search results and produce a probability estimate
+func (s *PulseService) Analyze(ctx context.Context, question repository.Question, searchResults *TavilyResponse, previousUpdates []repository.PulseUpdate) (*PulseResult, error) {
+	if s.openaiKey == "" {
+		return nil, ErrMissingAPIKey
+	}
+
 	systemPrompt := `You are an expert forecaster analyzing information to estimate the probability of future events.
 Your task is to analyze the given question and available information to produce:
 1. A probability estimate (0-100) for the YES outcome
@@ -151,25 +198,15 @@ Your task is to analyze the given question and available information to produce:
 
 Be calibrated: if evidence is mixed or unclear, probabilities should reflect uncertainty (closer to 50%).
 If you have strong evidence pointing one direction, adjust the probability accordingly.
+Use today's date and the resolution deadline to judge how much time is left for the event to happen.
 
 Respond with valid JSON in this exact format:
 {"probability": <number 0-100>, "reasoning": "<2-3 sentence explanation>"}`
 
-	userPrompt := fmt.Sprintf(`Question: %s
-
-Description/Resolution Criteria: %s
-
-%s%s
-
-Based on all available information, estimate the probability that this question resolves YES.`,
-		question.Title,
-		description,
-		searchContext.String(),
-		previousContext.String(),
-	)
+	userPrompt := buildUserPrompt(question, searchResults, previousUpdates, time.Now())
 
 	payload := map[string]interface{}{
-		"model": "gpt-5-nano",
+		"model": s.openaiModel,
 		"messages": []map[string]string{
 			{"role": "system", "content": systemPrompt},
 			{"role": "user", "content": userPrompt},

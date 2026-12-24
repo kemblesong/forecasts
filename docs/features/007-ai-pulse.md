@@ -66,7 +66,7 @@ Both APIs are called via raw HTTP (no SDK dependencies):
 
 **OpenAI Chat API**
 - Endpoint: `POST https://api.openai.com/v1/chat/completions`
-- Model: `gpt-4o-mini` (cost-effective for high-frequency updates)
+- Model: `gpt-6-luna` by default, set with `OPENAI_MODEL` (cost-effective for high-frequency updates)
 - Returns: JSON with `probability` (0-100) and `reasoning` (2-3 sentences)
 - Config: `OPENAI_API_KEY` environment variable
 
@@ -74,7 +74,7 @@ Both APIs are called via raw HTTP (no SDK dependencies):
 
 The LLM receives:
 1. **System prompt**: Forecasting expert persona with calibration guidance
-2. **User prompt**: Question title, description, search results, previous updates
+2. **User prompt**: Today's date, resolution deadline, question title, description, search results, previous updates
 
 Response format:
 ```json
@@ -86,6 +86,7 @@ Response format:
 | Variable | Default | Description |
 |----------|---------|-------------|
 | `OPENAI_API_KEY` | (required) | OpenAI API key |
+| `OPENAI_MODEL` | `gpt-6-luna` | OpenAI model used for analysis |
 | `TAVILY_API_KEY` | (required) | Tavily API key |
 | `PULSE_INTERVAL` | `1h` | Time between update cycles |
 
